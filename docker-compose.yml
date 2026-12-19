@@ -1,0 +1,15 @@
+# Local run: docker compose up -d  &&  OUTBOUND_URL=http://localhost:8089/partner/ack mvn spring-boot:run
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: starter
+      MYSQL_USER: starter
+      MYSQL_PASSWORD: starter
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+  partner-stub:
+    image: wiremock/wiremock:3.9.1
+    ports: ["8089:8080"]
+    volumes:
+      - ./stubs:/home/wiremock

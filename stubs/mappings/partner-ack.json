@@ -1,0 +1,4 @@
+{
+  "request": { "method": "POST", "urlPath": "/partner/ack" },
+  "response": { "status": 200, "jsonBody": { "status": "accepted by stub" } }
+}

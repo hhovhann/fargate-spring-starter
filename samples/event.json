@@ -1,0 +1,8 @@
+{
+  "eventId": "ev-1001",
+  "type": "RESERVATION_CREATED",
+  "hotelCode": "DEMO1",
+  "reference": "R-1001",
+  "arrival": "2027-03-10",
+  "nights": 2
+}

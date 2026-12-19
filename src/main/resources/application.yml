@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: fargate-spring-starter
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}
+    username: ${DB_USER:starter}
+    password: ${DB_PASSWORD:starter}
+
+app:
+  outbound-url: ${OUTBOUND_URL:}
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

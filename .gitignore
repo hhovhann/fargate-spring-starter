@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Notes from internal documents: never in this repository
+private/
+.tcl-lsp/
+.DS_Store
+.env
