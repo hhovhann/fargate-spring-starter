@@ -7,7 +7,7 @@ The result, 31 parts, can be read in [`aws-plan.txt`](aws-plan.txt).
 ## The way of a message
 
 ```mermaid
-flowchart LR
+flowchart TB
   P[Payment system] -->|HTTPS + key| L
   O5[Opera 5.6] -->|HTTPS + key| L
   OC[Opera Cloud] <-->|one open connection| A1
@@ -35,7 +35,7 @@ flowchart LR
 ## From code to AWS
 
 ```mermaid
-flowchart LR
+flowchart TB
   C[A change] --> K{Six checks}
   K -->|one is red| X[Stopped]
   K -->|all green| I[The tested image]
