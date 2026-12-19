@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import am.hhovhann.adapters.security.SecurityProperties.Caller;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
@@ -37,13 +38,13 @@ class AuditLogTest {
     logger.setLevel(Level.toLevel(level));
 
     assertThatIllegalStateException()
-        .isThrownBy(() -> new AuditLog(PROPERTIES))
+        .isThrownBy(() -> new AuditLog(PROPERTIES, new SimpleMeterRegistry()))
         .withMessageContaining("must not be switched off");
   }
 
   @Test
   void writesDownTheSettingsAtTheStart(CapturedOutput output) {
-    new AuditLog(PROPERTIES);
+    new AuditLog(PROPERTIES, new SimpleMeterRegistry());
 
     assertThat(output)
         .contains("AUDIT may call caller=support permissions=[MESSAGES_READ]")

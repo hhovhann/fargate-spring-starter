@@ -7,6 +7,9 @@ import am.hhovhann.core.InvalidFieldException;
 import am.hhovhann.core.ListenerLock;
 import am.hhovhann.core.Source;
 import am.hhovhann.core.StreamPosition;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.time.Duration;
@@ -23,7 +26,7 @@ import org.springframework.stereotype.Component;
  * the connection dropped, the app was restarted or another copy took over.
  */
 @Component
-class OhipListener implements SmartLifecycle {
+class OhipListener implements SmartLifecycle, MeterBinder {
 
   private static final Logger log = LoggerFactory.getLogger(OhipListener.class);
   private static final Duration STOP_TIMEOUT = Duration.ofSeconds(5);
@@ -36,6 +39,7 @@ class OhipListener implements SmartLifecycle {
   private final String me = UUID.randomUUID().toString();
 
   private volatile boolean running;
+  private volatile boolean connected;
   private Thread worker;
 
   OhipListener(
@@ -71,6 +75,11 @@ class OhipListener implements SmartLifecycle {
     return running;
   }
 
+  @Override
+  public void bindTo(MeterRegistry numbers) {
+    Gauge.builder("opera.cloud.connected", () -> connected ? 1 : 0).register(numbers);
+  }
+
   private void listenUntilStopped() {
     try {
       while (running) {
@@ -91,6 +100,7 @@ class OhipListener implements SmartLifecycle {
       String position = intake.lastPosition(properties.chain()).orElse(null);
       OhipConnection connection = connectionAfter(position);
       socket = open(connection);
+      connected = true;
       log.info("opera cloud connected chain={} after position={}", properties.chain(), position);
       stayWhileWeHoldTheLock(connection);
       log.warn("opera cloud disconnected chain={}", properties.chain());
@@ -99,6 +109,7 @@ class OhipListener implements SmartLifecycle {
     } catch (RuntimeException e) {
       logFailure(e);
     } finally {
+      connected = false;
       if (socket != null) {
         socket.abort();
       }

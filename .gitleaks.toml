@@ -5,4 +5,4 @@ useDefault = true
 [[allowlists]]
 description = "The keys of the demo"
 regexTarget = "match"
-regexes = ['''X-Api-Key: demo-key-(opera|payments|support|nobody)\b''']
+regexes = ['''X-Api-Key: demo-key-(opera|payments|support|monitoring|nobody)\b''']

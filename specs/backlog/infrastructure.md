@@ -1,6 +1,6 @@
 # Infrastructure on AWS and OCI
 
-> Backlog note: input for phase 6 of the [roadmap](../roadmap.md). Not agreed yet.
+> Backlog note: input for phase 7 of the [roadmap](../roadmap.md). Not agreed yet.
 
 **Goal:** the same image runs on both clouds, created and removed with one command each.
 
@@ -23,6 +23,12 @@
 - **I-6** The plan and the cost are shown and approved before anything is created.
 - **I-7** `terraform destroy` removes everything that costs money. A check afterwards proves it.
 - **I-8** Fake Operas run next to the app and are not reachable from the internet.
+
+## Load, shown on the laptop
+
+- One script sends many payments at once to two copies of the app, and counts: none lost, none doubled, and how many a second.
+- It proves that the design works with several copies. It says nothing about the speed on AWS, and the demo says that.
+- For AWS we explain how it grows from 2 to 4 copies, and what does not grow with it: one listener and one database.
 
 ## Cost (December 2026, before tax)
 

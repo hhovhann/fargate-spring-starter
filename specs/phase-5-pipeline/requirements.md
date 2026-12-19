@@ -7,7 +7,7 @@
 | 1 | Build | Maven, Spotless, Checkstyle, ArchUnit | Format, size or structure rules are broken |
 | 2 | Tests | JUnit, Testcontainers | A test fails, also one on real MySQL |
 | 3 | Security | Semgrep, Gitleaks, OSV-Scanner, zizmor | The code has a known kind of hole, a secret, a library with a known problem, or an unsafe workflow |
-| 4 | Infrastructure | Terraform, Trivy | Terraform is invalid or unsafe |
+| 4 | Infrastructure | Terraform, Trivy, promtool | Terraform is invalid or unsafe, or an alarm does not ring |
 | 5 | Image | Trivy | The image has a high or critical problem that can be fixed |
 | 6 | End to end | `scripts/e2e.sh` | The real image fails a scenario |
 
@@ -38,7 +38,7 @@
 ## Accepted for now
 
 - The scanners load the newest rules and known problems on each run. So a change that passed today can be stopped tomorrow.
-- The release is not shown live, because nothing runs in a cloud. Phase 6 explains it, with the way back to the old version.
+- The release is not shown live, because nothing runs in a cloud. Phase 7 explains it, with the way back to the old version.
 - No scan of the running app from outside (OWASP ZAP). The API has three endpoints, and our own tests attack each one.
 - No SonarQube and no Qodana: both need an account. The two Qodana files are removed.
 - `scripts/crash.sh` stays outside. It also builds an old version, and takes longer than it helps on every change.

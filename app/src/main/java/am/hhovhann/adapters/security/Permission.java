@@ -11,7 +11,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 enum Permission {
   BOOKINGS_WRITE(HttpMethod.POST, "/opera/onprem/bookings"),
   PAYMENTS_WRITE(HttpMethod.POST, "/api/payments"),
-  MESSAGES_READ(HttpMethod.GET, "/api/messages");
+  MESSAGES_READ(HttpMethod.GET, "/api/messages"),
+  METRICS_READ(HttpMethod.GET, "/actuator/prometheus");
 
   private final String endpoint;
   private final RequestMatcher matcher;

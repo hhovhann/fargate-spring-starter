@@ -1,0 +1,28 @@
+# The times fit the demo, where a booking comes every 5 seconds. Tested by alarms-test.yml.
+groups:
+  - name: flow
+    rules:
+      - alert: AppIsGone
+        expr: up{job="app"} == 0 or absent(up{job="app"})
+        for: 30s
+        annotations: { summary: The app gives no numbers }
+      - alert: NotConnectedToOperaCloud
+        # One copy listens and the others wait, so one connection is enough.
+        expr: max(opera_cloud_connected) == 0
+        for: 30s
+        annotations: { summary: Nobody listens to Opera Cloud }
+      - alert: NoBookings
+        expr: sum(increase(bookings_received_total{source="OHIP"}[1m])) == 0
+        for: 15s # right after a start there was no booking yet
+        annotations: { summary: No booking from Opera Cloud for a minute }
+      - alert: PaymentFailed
+        # Every copy counts the same database, so the highest number is the right one.
+        expr: max(payments{state="FAILED"}) > 0
+        annotations: { summary: A payment was given up and needs a person }
+      - alert: PaymentsWait
+        expr: max(payments{state="PENDING"}) > 0
+        for: 2m
+        annotations: { summary: Payments have been waiting for 2 minutes }
+      - alert: ManyRefusedCalls
+        expr: sum(increase(calls_refused_total[1m])) > 20
+        annotations: { summary: Somebody may be trying keys }

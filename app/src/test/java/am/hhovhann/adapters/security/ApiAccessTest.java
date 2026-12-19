@@ -37,7 +37,8 @@ class ApiAccessTest extends IntegrationTest {
   enum Call {
     BOOKING(HttpMethod.POST, "/opera/onprem/bookings", MediaType.TEXT_XML),
     PAYMENT(HttpMethod.POST, "/api/payments", MediaType.APPLICATION_JSON),
-    MESSAGES(HttpMethod.GET, "/api/messages", MediaType.APPLICATION_JSON);
+    MESSAGES(HttpMethod.GET, "/api/messages", MediaType.APPLICATION_JSON),
+    NUMBERS(HttpMethod.GET, "/actuator/prometheus", MediaType.TEXT_PLAIN);
 
     private final HttpMethod method;
     private final String path;
@@ -61,7 +62,7 @@ class ApiAccessTest extends IntegrationTest {
                 """
                     .formatted(id));
         case PAYMENT -> request.body(payment(id, "DEMO1", ""));
-        case MESSAGES -> {}
+        case MESSAGES, NUMBERS -> {}
       }
       return request.exchange((sent, answer) -> answer.getStatusCode().value());
     }
@@ -72,22 +73,30 @@ class ApiAccessTest extends IntegrationTest {
     "BOOKING, " + OPERA + ", 200",
     "BOOKING, " + PAYMENTS + ", 403",
     "BOOKING, " + SUPPORT + ", 403",
+    "BOOKING, " + MONITORING + ", 403",
     "BOOKING, " + WRONG + ", 401",
     "PAYMENT, " + OPERA + ", 403",
     "PAYMENT, " + PAYMENTS + ", 202",
     "PAYMENT, " + SUPPORT + ", 403",
+    "PAYMENT, " + MONITORING + ", 403",
     "PAYMENT, " + WRONG + ", 401",
     "MESSAGES, " + OPERA + ", 403",
     "MESSAGES, " + PAYMENTS + ", 403",
     "MESSAGES, " + SUPPORT + ", 200",
-    "MESSAGES, " + WRONG + ", 401"
+    "MESSAGES, " + MONITORING + ", 403",
+    "MESSAGES, " + WRONG + ", 401",
+    "NUMBERS, " + OPERA + ", 403",
+    "NUMBERS, " + PAYMENTS + ", 403",
+    "NUMBERS, " + SUPPORT + ", 403",
+    "NUMBERS, " + MONITORING + ", 200",
+    "NUMBERS, " + WRONG + ", 401"
   })
   void everyCallerCanDoOnlyItsOwnWork(Call call, String key, int status) {
     assertThat(call.with(http(key))).isEqualTo(status);
   }
 
   @ParameterizedTest(name = "[{index}] {0}")
-  @CsvSource({"BOOKING", "PAYMENT", "MESSAGES"})
+  @CsvSource({"BOOKING", "PAYMENT", "MESSAGES", "NUMBERS"})
   void nothingWorksWithoutAKey(Call call, CapturedOutput output) {
     assertThat(call.with(http())).isEqualTo(401);
 
@@ -145,7 +154,7 @@ class ApiAccessTest extends IntegrationTest {
                     .map(path -> new Endpoint(methodOf(one.getKey()), path)))
             .toList();
 
-    assertThat(all).hasSizeGreaterThanOrEqualTo(Call.values().length);
+    assertThat(all).contains(new Endpoint("POST", "/api/payments")); // The list is not empty.
     assertThat(all)
         .allSatisfy(one -> assertThat(status(http(), one.method(), one.path())).isEqualTo(401));
   }

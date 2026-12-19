@@ -1,0 +1,12 @@
+# Asks the app for its numbers every few seconds, with its own key.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files: [alarms.yml]
+scrape_configs:
+  - job_name: app
+    metrics_path: /actuator/prometheus
+    http_headers:
+      X-Api-Key: { values: [demo-key-monitoring] }
+    static_configs:
+      - targets: ["app:8080"]
