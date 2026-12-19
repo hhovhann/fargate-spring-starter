@@ -19,6 +19,7 @@ ALL="build tests security infrastructure image e2e"
 APP_IMAGE=${APP_IMAGE:-starter-app}
 export APP_IMAGE
 out=$PWD/target/checks
+M2=${M2:-starter-m2} # where Maven keeps what it downloaded: a Docker volume, or a folder that GitHub keeps
 work=$(mktemp -d)
 src=$work/src # the project as git sees it. Nobody writes here
 trap 'rm -rf "$work" 2>/dev/null' EXIT
@@ -42,7 +43,7 @@ tool() { # image, docker options... -- arguments...
 maven() { # name of the copy, arguments...
   local copy=$work/$1; shift
   [ -d "$copy" ] || cp -R "$src" "$copy" || return
-  get "$MAVEN" && docker run --rm -v "$copy:/src" -w /src -v starter-m2:/root/.m2 \
+  get "$MAVEN" && docker run --rm -v "$copy:/src" -w /src -v "$M2:/root/.m2" \
     -v /var/run/docker.sock:/var/run/docker.sock --add-host host.docker.internal:host-gateway \
     -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal "$MAVEN" mvn -B -ntp \
     -Daether.syncContext.named.factory=file-lock -Daether.syncContext.named.nameMapper=file-gav "$@"

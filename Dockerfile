@@ -2,6 +2,8 @@
 FROM maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS build
 WORKDIR /src
 COPY pom.xml .
+# Holds how often Maven asks again when its public store says "too many requests".
+COPY .mvn .mvn
 COPY app app
 COPY fake-opera fake-opera
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
