@@ -1,6 +1,6 @@
 # Payments out
 
-> Backlog note: input for phases 2 and 3 of the [roadmap](../roadmap.md). Not agreed yet.
+> Backlog note: input for phase 3. Phase 2 has its own [spec](../phase-2-payments-printed/requirements.md) of the [roadmap](../roadmap.md). Not agreed yet.
 
 **Goal:** when a guest has paid, the payment is posted to that hotel's Opera.
 

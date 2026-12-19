@@ -34,7 +34,7 @@ class BookingTest {
       })
   void refusesValuesThatAreNotPlainIdentifiers(String reservation) {
     assertThatThrownBy(() -> new Booking(Source.OXI, "NEW_RESERVATION", "DEMO1", reservation))
-        .isInstanceOf(InvalidBookingException.class)
+        .isInstanceOf(InvalidFieldException.class)
         .hasMessage("The field 'reservation' is missing or not allowed");
   }
 
@@ -44,6 +44,6 @@ class BookingTest {
 
     assertThat(new Booking(Source.OXI, "E", "H", longest).reservation()).isEqualTo(longest);
     assertThatThrownBy(() -> new Booking(Source.OXI, "E", "H", longest + "R"))
-        .isInstanceOf(InvalidBookingException.class);
+        .isInstanceOf(InvalidFieldException.class);
   }
 }

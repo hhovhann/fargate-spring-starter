@@ -1,10 +1,18 @@
+# Nobody listens on port 1: the app has to start and stay healthy without any Opera.
 app:
+  hotels:
+    DEMO1: CLOUD
+    DEMO2: ONPREM
   onprem:
     max-message-size: 2KB
   ohip:
-    # Nobody listens here: the app has to work without Opera Cloud.
     url: ws://localhost:1
     chain: DEMO
     allow-unencrypted: true
     connect-timeout: 2s
     reconnect-pause: 200ms
+  payments-out:
+    cloud-url: http://localhost:1
+    onprem-url: http://localhost:1/ows
+    allow-unencrypted: true
+    timeout: 2s

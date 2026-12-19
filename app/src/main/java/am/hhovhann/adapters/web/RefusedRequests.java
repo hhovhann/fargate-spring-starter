@@ -1,0 +1,42 @@
+package am.hhovhann.adapters.web;
+
+import am.hhovhann.core.InvalidFieldException;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
+
+/** Says which field was refused, and never repeats what was in it. */
+@RestControllerAdvice
+class RefusedRequests {
+
+  private static final Logger log = LoggerFactory.getLogger(RefusedRequests.class);
+
+  // A field name comes from outside as well, and could itself be a card number or a fake line.
+  private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z]{1,40}");
+
+  @ExceptionHandler
+  ProblemDetail invalidField(InvalidFieldException e) {
+    return refuse(e.field(), e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail unreadable(HttpMessageNotReadableException e) {
+    if (e.getCause() instanceof UnrecognizedPropertyException unknown) {
+      String name = unknown.getPropertyName();
+      String shown = PLAIN_NAME.matcher(name).matches() ? name : "(unreadable name)";
+      return refuse(shown, "The field '" + shown + "' is not accepted");
+    }
+    return refuse("(none)", "The message cannot be read");
+  }
+
+  private static ProblemDetail refuse(String field, String detail) {
+    log.warn("request refused field={}", field);
+    return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+  }
+}

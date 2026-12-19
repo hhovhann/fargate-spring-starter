@@ -1,6 +1,6 @@
 # Bookings and crash recovery
 
-> Backlog note: input for phases 1 and 3 of the [roadmap](../roadmap.md). Not agreed yet.
+> Backlog note: input for phase 3. Phase 1 has its own [spec](../phase-1-bookings-printed/requirements.md) of the [roadmap](../roadmap.md). Not agreed yet.
 
 **Goal:** every booking event is saved once and printed, from either Opera version, even if the app crashes.
 
@@ -43,7 +43,9 @@ IN   OXI   event=RESERVATION        hotel=DEMO2 reservation=R-2001
 | Post XML with an external entity | Files on our server can be read from outside |
 | Search the database and log for the sample guest name and card number | Personal or card data kept |
 
-## Demo: the crash
+## Demo: the crash, before and after
+
+"Before" is the version of phase 1, which keeps its position only in memory. "After" is this phase.
 
 1. Bookings arrive and are printed.
 2. We kill the app while Opera keeps sending.

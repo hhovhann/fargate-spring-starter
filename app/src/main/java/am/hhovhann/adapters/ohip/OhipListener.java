@@ -2,7 +2,7 @@ package am.hhovhann.adapters.ohip;
 
 import am.hhovhann.application.BookingIntake;
 import am.hhovhann.core.Booking;
-import am.hhovhann.core.InvalidBookingException;
+import am.hhovhann.core.InvalidFieldException;
 import am.hhovhann.core.Source;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
@@ -98,7 +98,7 @@ class OhipListener implements SmartLifecycle {
     try {
       intake.receive(
           new Booking(Source.OHIP, event.eventName(), event.hotelId(), event.primaryKey()));
-    } catch (InvalidBookingException e) {
+    } catch (InvalidFieldException e) {
       // Skipped, not retried: the same event would be refused again and block the ones behind it.
       log.warn("opera cloud event refused field={}", e.field());
     }

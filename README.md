@@ -4,8 +4,10 @@ A small service between hotel systems and a payment system, with its full delive
 specs, tests, security checks, a Docker image and infrastructure as code.
 
 ```
- Opera Cloud (OHIP) --events--> app --> console
- Opera 5.6 (OXI) -----XML-----> app --> console
+ Opera Cloud (OHIP) --events--> app                app --payment--> Opera Cloud (OHIP)
+ Opera 5.6 (OXI) -----XML-----> app                app --payment--> Opera 5.6 (OWS)
+                                 ^
+ payment system ----payment------+                 every step is printed on the console
 ```
 
 Opera is simulated, and nothing has to run in a cloud. What comes next is in
@@ -27,20 +29,33 @@ curl -i -H 'Content-Type: text/xml' --data-binary @samples/booking-onprem.xml \
   http://localhost:8080/opera/onprem/bookings
 ```
 
+Then send a payment for a hotel on Opera Cloud and one for a hotel on Opera 5.6. Send one of them
+twice: the guest's bill still gets it once.
+
+```bash
+for f in payment-cloud payment-onprem payment-cloud; do
+  curl -i -H 'Content-Type: application/json' --data-binary @samples/$f.json \
+    http://localhost:8080/api/payments
+done
+```
+
 ```
 IN   OHIP  event=UPDATE_RESERVATION hotel=DEMO1 reservation=R-1001
 IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001
+IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR
+OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED
 ```
 
 Stop it with `docker compose down -v`.
 
 **Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.
+`scripts/e2e.sh` needs only Docker: it starts the real images, sends every sample and checks the console.
 
 | Folder | What is in it |
 |---|---|
 | `specs/` | What we build and why. Start here |
 | `app/` | The service: `core`, `application` and one adapter for each outside system |
-| `fake-opera/` | The stand-in for Opera Cloud |
+| `fake-opera/` | The stand-in for both Operas |
 | `infra/` | Terraform for AWS |
 
 > Sections 2 to 4 explain the steps on AWS. They cost money and are not part of the demo.

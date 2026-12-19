@@ -14,15 +14,19 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ustarter", "-pstarter"]
       interval: 2s
       retries: 60
-  fake-opera-cloud:
+  fake-opera:
     build: { context: ., target: fake-opera }
   app:
     build: { context: ., target: app }
     environment:
       DB_HOST: mysql
-      OHIP_URL: ws://fake-opera-cloud:8090
-      OHIP_ALLOW_UNENCRYPTED: "true"
+      OHIP_URL: ws://fake-opera:8090
       OHIP_CHAIN: DEMO
+      OHIP_PAYMENTS_URL: http://fake-opera:8091
+      OWS_PAYMENTS_URL: http://fake-opera:8091/ows
+      # Only because the fake Opera runs on this machine.
+      OPERA_ALLOW_UNENCRYPTED: "true"
+      SPRING_APPLICATION_JSON: '{"app": {"hotels": {"DEMO1": "CLOUD", "DEMO2": "ONPREM"}}}'
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       mysql: { condition: service_healthy }

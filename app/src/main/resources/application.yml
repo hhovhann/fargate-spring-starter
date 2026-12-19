@@ -1,6 +1,10 @@
 spring:
   application:
     name: fargate-spring-starter
+  jackson:
+    deserialization:
+      # An unknown field could hold card data, so it is refused and not ignored.
+      fail-on-unknown-properties: true
   threads:
     virtual:
       enabled: true
@@ -16,10 +20,15 @@ app:
     # No defaults: the app does not start without knowing which Opera Cloud and chain it listens to.
     url: ${OHIP_URL}
     chain: ${OHIP_CHAIN}
-    allow-unencrypted: ${OHIP_ALLOW_UNENCRYPTED:false}
+    allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
     connect-timeout: 10s
     reconnect-pause: 5s
     max-message-size: 256KB
+  payments-out:
+    cloud-url: ${OHIP_PAYMENTS_URL}
+    onprem-url: ${OWS_PAYMENTS_URL}
+    allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
+    timeout: 5s
 
 server:
   shutdown: graceful

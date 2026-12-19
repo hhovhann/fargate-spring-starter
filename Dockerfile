@@ -12,8 +12,8 @@ WORKDIR /app
 COPY --from=build /src/fake-opera/target/lib lib
 COPY --from=build /src/fake-opera/target/fake-opera.jar lib/
 USER 10001
-EXPOSE 8090
-ENTRYPOINT ["java", "-cp", "lib/*", "am.hhovhann.fakeopera.FakeOperaCloudDemo"]
+EXPOSE 8090 8091
+ENTRYPOINT ["java", "-cp", "lib/*", "am.hhovhann.fakeopera.FakeOperaDemo"]
 
 # The default: the app itself, without the fake.
 FROM eclipse-temurin:25-jre AS app

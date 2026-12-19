@@ -1,7 +1,6 @@
 package am.hhovhann.adapters.onprem;
 
 import am.hhovhann.application.BookingIntake;
-import am.hhovhann.core.InvalidBookingException;
 import java.io.IOException;
 import java.io.InputStream;
 import org.springframework.http.HttpStatus;
@@ -38,8 +37,8 @@ class OnPremBookingController {
     intake.receive(reader.read(xml));
   }
 
-  @ExceptionHandler({InvalidBookingException.class, UnreadableMessageException.class})
-  ProblemDetail refused(RuntimeException e) {
+  @ExceptionHandler
+  ProblemDetail unreadable(UnreadableMessageException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
   }
 

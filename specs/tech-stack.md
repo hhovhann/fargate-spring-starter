@@ -4,7 +4,7 @@
 |---|---|---|
 | Language, framework | Java 25, Spring Boot 4 | Current versions, and already working here |
 | Database | MySQL 8.4 with Flyway | Runs the same on a laptop, AWS and OCI |
-| Opera | Simulated: WireMock and one small fake event stream | No Oracle access needed |
+| Opera | Simulated by a small program of our own, following Oracle's public field names | No Oracle access needed |
 | Run | Docker Compose | One command |
 | Tests | JUnit, Testcontainers with real MySQL | Tests the real thing, not a copy |
 | API page | Swagger UI | Replaces a separate screen |
