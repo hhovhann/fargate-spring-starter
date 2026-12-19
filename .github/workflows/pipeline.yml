@@ -25,9 +25,20 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # the search for keys reads the whole history
+      # Without it, four jobs download the same 1,250 files on every run, until the public store refuses.
+      - if: contains(fromJSON('["build", "tests", "security"]'), matrix.checks)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/maven
+          key: maven-${{ matrix.checks }}-${{ hashFiles('**/pom.xml') }}
+      - if: matrix.checks == 'image e2e' # the image is built from the files that "build" has kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/maven
+          key: maven-build-${{ hashFiles('**/pom.xml') }}
       - run: |
           # shellcheck disable=SC2086 # "image e2e" is two names on purpose
-          scripts/check.sh $CHECKS
+          mkdir -p ~/maven && M2=~/maven scripts/check.sh $CHECKS
         env:
           CHECKS: ${{ matrix.checks }}
       - name: Keep the tested image for the release
