@@ -1,6 +1,6 @@
 # Infrastructure on AWS and OCI
 
-> Backlog note: input for phase 6 of the [roadmap](../roadmap.md). Not agreed yet.
+> Backlog note: input for phase 7 of the [roadmap](../roadmap.md). Not agreed yet.
 
 **Goal:** the same image runs on both clouds, created and removed with one command each.
 

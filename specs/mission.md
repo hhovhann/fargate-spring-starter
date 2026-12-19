@@ -16,13 +16,14 @@ Show, in one small working project, how a service can sit between hotel systems 
 ```
 
 1. **Messages:** what arrives from both Opera versions and what goes back, printed on the console.
-2. **Quality:** every change passes the same checks, and a bad one is stopped.
-3. **Infrastructure:** the cloud set-up is written as code, checked, and explained step by step.
-4. **The real system:** how the same design would scale out and stay secure in production.
+2. **Monitoring:** one page shows whether everything flows, and turns red when it does not.
+3. **Quality:** every change passes the same checks, and a bad one is stopped.
+4. **Infrastructure:** the cloud set-up is written as code, checked, and explained step by step.
+5. **The real system:** how the same design would scale out and stay secure in production.
 
 ## What it does not do
 
-- No business rules, no real payments, no screens. Swagger is the only page.
+- No business rules, no real payments, no screens of our own. Swagger and the monitoring page are the only pages.
 - No connection to a real Opera. Both versions are simulated, and we say so in the demo.
 - Nothing is created in a cloud, so nothing is paid. The demo says which steps are explained and not run.
 

@@ -1,10 +1,10 @@
 # Findings we accept for a while. After the end date the check stops again.
-# All of them belong to phase 6, which brings HTTPS and explains the private network of a real system.
+# All of them belong to phase 7, which brings HTTPS and explains the private network of a real system.
 misconfigurations:
   - id: AWS-0052
     paths: [infra/main.tf]
     expired_at: 2027-01-31
-    statement: The load balancer does not drop broken headers yet. Nothing is created before phase 6
+    statement: The load balancer does not drop broken headers yet. Nothing is created before phase 7
   - id: AWS-0053
     paths: [infra/main.tf]
     expired_at: 2027-01-31
@@ -12,7 +12,7 @@ misconfigurations:
   - id: AWS-0054
     paths: [infra/main.tf]
     expired_at: 2027-01-31
-    statement: HTTPS comes in phase 6. Nothing is created before
+    statement: HTTPS comes in phase 7. Nothing is created before
   - id: AWS-0104
     paths: [infra/main.tf]
     expired_at: 2027-01-31
@@ -20,4 +20,4 @@ misconfigurations:
   - id: AWS-0164
     paths: [infra/main.tf]
     expired_at: 2027-01-31
-    statement: No NAT gateway, to keep it cheap. Explained in phase 6
+    statement: No NAT gateway, to keep it cheap. Explained in phase 7

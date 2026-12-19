@@ -38,7 +38,7 @@
 ## Accepted for now
 
 - The scanners load the newest rules and known problems on each run. So a change that passed today can be stopped tomorrow.
-- The release is not shown live, because nothing runs in a cloud. Phase 6 explains it, with the way back to the old version.
+- The release is not shown live, because nothing runs in a cloud. Phase 7 explains it, with the way back to the old version.
 - No scan of the running app from outside (OWASP ZAP). The API has three endpoints, and our own tests attack each one.
 - No SonarQube and no Qodana: both need an account. The two Qodana files are removed.
 - `scripts/crash.sh` stays outside. It also builds an old version, and takes longer than it helps on every change.

@@ -8,4 +8,4 @@
 5. **GitHub:** one workflow that calls the script, and the release, switched off. Remove Qodana.
 6. **First push:** only after a person said yes. Then the rule for `main`, and the two pull requests.
 
-Not touched: the app itself, unless a check finds a real problem. Terraform is only checked, its findings belong to phase 6.
+Not touched: the app itself, unless a check finds a real problem. Terraform is only checked, its findings belong to phase 7.

@@ -109,7 +109,7 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 | `infra/` | Terraform for AWS |
 
 > Sections 2 to 4 explain the steps on AWS. They cost money and are not part of the demo.
-> They still describe the first version of the app and are updated in phase 6.
+> They still describe the first version of the app and are updated in phase 7.
 
 ## 2. Deploy to AWS (30-40 min, first time)
 
