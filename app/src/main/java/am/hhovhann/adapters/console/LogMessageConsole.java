@@ -1,6 +1,7 @@
 package am.hhovhann.adapters.console;
 
 import am.hhovhann.core.Booking;
+import am.hhovhann.core.Card;
 import am.hhovhann.core.DuePayment;
 import am.hhovhann.core.MessageConsole;
 import am.hhovhann.core.OperaVersion;
@@ -57,7 +58,12 @@ class LogMessageConsole implements MessageConsole {
   }
 
   private static String describe(Payment payment) {
-    return "payment hotel=%s reservation=%s amount=%s"
-        .formatted(payment.hotel(), payment.reservation(), payment.amount());
+    Card card = payment.card();
+    return "payment hotel=%s reservation=%s amount=%s%s"
+        .formatted(
+            payment.hotel(),
+            payment.reservation(),
+            payment.amount(),
+            card == null ? "" : " card=%s approval=%s".formatted(card.type(), card.approvalCode()));
   }
 }

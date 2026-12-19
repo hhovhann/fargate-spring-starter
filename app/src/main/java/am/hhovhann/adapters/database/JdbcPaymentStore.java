@@ -1,6 +1,8 @@
 package am.hhovhann.adapters.database;
 
 import am.hhovhann.core.Amount;
+import am.hhovhann.core.Card;
+import am.hhovhann.core.CardType;
 import am.hhovhann.core.DuePayment;
 import am.hhovhann.core.Payment;
 import am.hhovhann.core.PaymentStore;
@@ -28,14 +30,17 @@ class JdbcPaymentStore implements PaymentStore {
     try {
       jdbc.sql(
               """
-              insert into payment (transaction_id, hotel, reservation, amount, currency)
-              values (:id, :hotel, :reservation, :amount, :currency)\
+              insert into payment (transaction_id, hotel, reservation, amount, currency,
+                card_type, approval_code)
+              values (:id, :hotel, :reservation, :amount, :currency, :cardType, :approvalCode)\
               """)
           .param("id", payment.transactionId())
           .param("hotel", payment.hotel())
           .param("reservation", payment.reservation())
           .param("amount", payment.amount().value())
           .param("currency", payment.amount().currency().getCurrencyCode())
+          .param("cardType", payment.card() == null ? null : payment.card().type().name())
+          .param("approvalCode", payment.card() == null ? null : payment.card().approvalCode())
           .update();
       return Saved.NEW;
     } catch (DuplicateKeyException e) {
@@ -105,10 +110,14 @@ class JdbcPaymentStore implements PaymentStore {
     // The column has four decimals for every currency. The amount restores the right number.
     Amount amount =
         Amount.of(row.getBigDecimal("amount").stripTrailingZeros(), row.getString("currency"));
+    String type = row.getString("card_type");
+    Card card =
+        type == null ? null : new Card(CardType.valueOf(type), row.getString("approval_code"));
     return new Payment(
         row.getString("transaction_id"),
         row.getString("hotel"),
         row.getString("reservation"),
-        amount);
+        amount,
+        card);
   }
 }

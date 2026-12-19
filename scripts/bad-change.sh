@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 project=$PWD
 code=app/src/main/java/am/hhovhann/adapters
 DEMO="sql-injection key open-endpoint"
-MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database old-exception broken-tool"
+MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database card-number lost-approval old-exception broken-tool"
 failed=0
 work=$(mktemp -d)
 trap 'rm -rf "$work" 2>/dev/null || true' EXIT
@@ -105,6 +105,12 @@ change() {
     unchecked-database)
       what="lets the app talk to any database" check=tests proof=theCertificateOfTheDatabaseIsChecked
       replace infra/main.tf '"VERIFY_IDENTITY"' '"PREFERRED"' ;;
+    card-number)
+      what="lets a card number in as an approval code" check=tests proof=refusesWhatCouldBeACardNumberOrAFakeLine
+      replace "${code%/adapters}/core/Card.java" '{2,10}' '{2,19}' ;;
+    lost-approval)
+      what="forgets to save the approval of the bank" check=tests proof=theHotelSeesTheCard
+      replace "$code/database/JdbcPaymentStore.java" ': payment.card().approvalCode())' ': "LOST")' ;;
     old-exception)
       what="keeps an exception after its end date" check=infrastructure proof=AWS-0164
       perl -pi -e 's/expired_at: \S+/expired_at: 2026-01-31/' .trivyignore.yaml ;;

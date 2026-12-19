@@ -3,5 +3,6 @@
   "hotel": "DEMO2",
   "reservation": "R-2001",
   "amount": 80.00,
-  "currency": "EUR"
+  "currency": "EUR",
+  "card": { "type": "MASTERCARD", "approvalCode": "B67890" }
 }

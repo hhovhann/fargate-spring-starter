@@ -30,6 +30,9 @@ class RefusedRequests {
 
   @ExceptionHandler
   ProblemDetail unreadable(HttpMessageNotReadableException e) {
+    if (e.getMostSpecificCause() instanceof InvalidFieldException field) {
+      return invalidField(field);
+    }
     if (e.getCause() instanceof UnrecognizedPropertyException unknown) {
       String name = unknown.getPropertyName();
       String shown = PLAIN_NAME.matcher(name).matches() ? name : "(unreadable name)";
