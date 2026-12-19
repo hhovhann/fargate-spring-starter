@@ -1,5 +1,6 @@
 # Nobody listens on port 1: the app has to start and stay healthy without any Opera.
 # Tests share one database, so by default nothing runs by itself: no common chain, no worker.
+DB_TLS: PREFERRED
 app:
   callers:
     opera:

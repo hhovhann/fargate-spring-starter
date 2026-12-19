@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 project=$PWD
 code=app/src/main/java/am/hhovhann/adapters
 DEMO="sql-injection key open-endpoint"
-MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm old-exception broken-tool"
+MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database old-exception broken-tool"
 failed=0
 work=$(mktemp -d)
 trap 'rm -rf "$work" 2>/dev/null || true' EXIT
@@ -92,8 +92,21 @@ change() {
     silent-alarm)
       what="writes an alarm that can never ring" check=infrastructure proof='alertname: NotConnectedToOperaCloud'
       replace monitoring/alarms.yml 'max(opera_cloud_connected) == 0' 'max(opera_cloud_connected) < 0' ;;
+    open-http)
+      what="lets callers in without HTTPS" check=infrastructure proof='Plain HTTP must only send the caller on to HTTPS'
+      perl -0pi -e 's/type = "redirect"\n    redirect \{.*?\n    \}/type = "fixed-response"\n    fixed_response {\n      content_type = "text\/plain"\n    }/s' infra/main.tf ;;
+    unplanned-change)
+      what="changes the infrastructure and forgets the plan that people read" check=infrastructure proof='aws-plan.txt is out of date'
+      replace infra/main.tf 'retention_in_days = 7' 'retention_in_days = 14' ;;
+    forgotten-setting)
+      what="forgets a setting of the app on AWS" check=tests proof=everySettingTheAppNeedsIsThere
+      replace infra/main.tf '      { name = "OHIP_CHAIN", value = var.opera.ohip_chain },
+' '' ;;
+    unchecked-database)
+      what="lets the app talk to any database" check=tests proof=theCertificateOfTheDatabaseIsChecked
+      replace infra/main.tf '"VERIFY_IDENTITY"' '"PREFERRED"' ;;
     old-exception)
-      what="keeps an exception after its end date" check=infrastructure proof=AWS-0054
+      what="keeps an exception after its end date" check=infrastructure proof=AWS-0164
       perl -pi -e 's/expired_at: \S+/expired_at: 2026-01-31/' .trivyignore.yaml ;;
     broken-tool)
       what="breaks one of the tools" check=security proof='no-such-tool'

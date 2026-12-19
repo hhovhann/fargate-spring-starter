@@ -13,7 +13,10 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}
+    # DB_TLS has no default: a forgotten setting must not mean that nobody checks who the database is.
+    url: "jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}?sslMode=${DB_TLS}\
+      &trustCertificateKeyStoreUrl=file:${DB_CA:/app/database-ca.p12}&trustCertificateKeyStorePassword=changeit\
+      &fallbackToSystemTrustStore=false"
     username: ${DB_USER:starter}
     password: ${DB_PASSWORD:starter}
     hikari:

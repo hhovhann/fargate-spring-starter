@@ -83,9 +83,18 @@ infrastructure() { together terraform unsafe alarms; }
 # Does every alarm ring when it should, and only then?
 alarms() { tool "$PROMETHEUS" --entrypoint promtool -- test rules monitoring/alarms-test.yml; }
 terraform() {
-  tool "$TERRAFORM" -- -chdir=infra fmt -check -diff &&
-    tool "$TERRAFORM" -v starter-terraform:/plugins -e TF_PLUGIN_CACHE_DIR=/plugins --entrypoint sh -- \
-      -c 'cp -r infra /tmp/infra && cd /tmp/infra && terraform init -backend=false -input=false && terraform validate'
+  tool "$TERRAFORM" -- -chdir=infra fmt -check -recursive -diff || return
+  # Plans with a simulated AWS: no login, and nothing is created.
+  tool "$TERRAFORM" -v starter-terraform:/plugins -e TF_PLUGIN_CACHE_DIR=/plugins --entrypoint sh -- -c '
+    cp -r infra /tmp/infra && cd /tmp/infra && terraform init -backend=false -input=false -lockfile=readonly -no-color &&
+    terraform validate -no-color && terraform test -verbose -no-color' >"$work/terraform.txt"
+  local result=$?
+  cat "$work/terraform.txt"
+  [ "$result" = 0 ] || return 1
+  sed -n '/^Terraform will perform/,/^Plan:/p' "$work/terraform.txt" >"$out/aws-plan.txt"
+  diff docs/aws-plan.txt "$out/aws-plan.txt" && return
+  echo "docs/aws-plan.txt is out of date. To renew it: cp target/checks/aws-plan.txt docs/aws-plan.txt"
+  return 1
 }
 unsafe() { trivy config --severity HIGH,CRITICAL .; }
 trivy() { # two can run at the same time, so each kind has its own cache
