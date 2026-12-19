@@ -14,10 +14,10 @@ class OhipProtocol {
 
   private static final String SUBSCRIPTION_ID = "bookings";
 
-  // We ask for four fields only. The "detail" field holds guest data, so we never request it.
+  // We ask for these fields only. The "detail" field holds guest data, so we never request it.
   private static final String QUERY =
       "subscription Bookings($input: NewEventInput!) { newEvent(input: $input) {"
-          + " metadata { offset } eventName hotelId primaryKey } }";
+          + " metadata { offset uniqueEventId } eventName hotelId primaryKey } }";
 
   private final JsonMapper json;
 
@@ -59,6 +59,7 @@ class OhipProtocol {
   private static OhipEvent event(JsonNode event) {
     return new OhipEvent(
         event.at("/metadata/offset").asString(""),
+        event.at("/metadata/uniqueEventId").asString(""),
         event.path("eventName").asString(""),
         event.path("hotelId").asString(""),
         event.path("primaryKey").asString(""));

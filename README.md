@@ -43,10 +43,16 @@ done
 IN   OHIP  event=UPDATE_RESERVATION hotel=DEMO1 reservation=R-1001
 IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001
 IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR
-OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED
+OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED attempt=1
 ```
 
+Everything is saved before it is confirmed. `curl http://localhost:8080/api/messages` shows it.
+
 Stop it with `docker compose down -v`.
+
+**The crash, before and after:** `scripts/crash.sh` kills the app while Opera keeps sending, starts it
+again and counts the missing bookings. It does this with the version before the fix (git tag
+`before-crash-fix`), with this version, and with two copies where the second one takes over.
 
 **Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.
 `scripts/e2e.sh` needs only Docker: it starts the real images, sends every sample and checks the console.

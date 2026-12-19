@@ -10,8 +10,6 @@
 | `POST /api/payments` | `payments:write` |
 | `GET /api/messages` (last 50 in and out, with status) | `messages:read` |
 | `PUT /api/hotels/{code}/mode` | `hotels:admin` |
-| `GET /api/work` (load test) | `load:run` |
-| `GET /api/hello` (shows AWS or OCI, and which copy answered) | `messages:read` |
 | `GET /actuator/health/readiness` | Open, for the load balancer |
 
 ## Requirements
@@ -30,5 +28,3 @@
 | Every endpoint without a key, and with each wrong permission | An endpoint left open |
 | A new endpoint without a permission fails the build | Forgetting to protect it |
 | Start without a key configured | Running unprotected by mistake |
-
-`/api/notes` is removed. It proved the database works, which saved messages will do.

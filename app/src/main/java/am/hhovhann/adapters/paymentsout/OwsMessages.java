@@ -3,12 +3,8 @@ package am.hhovhann.adapters.paymentsout;
 import am.hhovhann.adapters.SafeXml;
 import am.hhovhann.core.Payment;
 import am.hhovhann.core.PostingResult;
-import java.io.StringWriter;
 import java.time.LocalDate;
-import javax.xml.stream.XMLOutputFactory;
-import javax.xml.stream.XMLStreamException;
-import javax.xml.stream.XMLStreamWriter;
-import org.w3c.dom.Document;
+import org.springframework.web.util.HtmlUtils;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
@@ -19,9 +15,18 @@ final class OwsMessages {
   static final String ACTION =
       "http://webservices.micros.com/ows/5.1/ResvAdvanced.wsdl#MakePayment";
 
-  private static final String SOAP = "http://schemas.xmlsoap.org/soap/envelope/";
-  private static final String PAYMENTS = "http://webservices.micros.com/og/4.3/ResvAdvanced/";
-  private static final String COMMON = "http://webservices.micros.com/og/4.3/Common/";
+  private static final String MAKE_PAYMENT =
+      """
+      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>
+      <MakePaymentRequest xmlns="http://webservices.micros.com/og/4.3/ResvAdvanced/"
+          xmlns:c="http://webservices.micros.com/og/4.3/Common/">
+        <Posting PostDate="%s" Charge="%s"><ReservationRequestBase>
+          <HotelReference hotelCode="%s"/>
+          <ReservationID><c:UniqueID type="EXTERNAL">%s</c:UniqueID></ReservationID>
+        </ReservationRequestBase></Posting>
+        <Reference>%s</Reference>
+      </MakePaymentRequest></soap:Body></soap:Envelope>\
+      """;
 
   // Our own assumption for a reference Opera already has. Oracle does not document it.
   private static final String DUPLICATE = "DUPLICATE_REFERENCE";
@@ -29,48 +34,20 @@ final class OwsMessages {
   private OwsMessages() {}
 
   static String makePayment(Payment payment, LocalDate today) {
-    StringWriter text = new StringWriter();
-    try {
-      XMLStreamWriter xml = XMLOutputFactory.newDefaultFactory().createXMLStreamWriter(text);
-      xml.writeStartElement("soap", "Envelope", SOAP);
-      xml.writeNamespace("soap", SOAP);
-      xml.writeStartElement("soap", "Body", SOAP);
-      xml.writeStartElement("", "MakePaymentRequest", PAYMENTS);
-      xml.writeDefaultNamespace(PAYMENTS);
-      xml.writeNamespace("c", COMMON);
-      writePosting(xml, payment, today);
-      xml.writeStartElement(PAYMENTS, "Reference");
-      xml.writeCharacters(payment.transactionId());
-      xml.writeEndDocument();
-      xml.close();
-    } catch (XMLStreamException e) {
-      throw new IllegalStateException("The payment message cannot be written", e);
-    }
-    return text.toString();
+    // The core allows no XML characters in these values. Escaped anyway, in case that changes.
+    return MAKE_PAYMENT.formatted(
+        today,
+        payment.amount().value().toPlainString(),
+        HtmlUtils.htmlEscape(payment.hotel()),
+        HtmlUtils.htmlEscape(payment.reservation()),
+        HtmlUtils.htmlEscape(payment.transactionId()));
   }
 
-  private static void writePosting(XMLStreamWriter xml, Payment payment, LocalDate today)
-      throws XMLStreamException {
-    xml.writeStartElement(PAYMENTS, "Posting");
-    xml.writeAttribute("PostDate", today.toString());
-    xml.writeAttribute("Charge", payment.amount().value().toPlainString());
-    xml.writeStartElement(PAYMENTS, "ReservationRequestBase");
-    xml.writeEmptyElement(PAYMENTS, "HotelReference");
-    xml.writeAttribute("hotelCode", payment.hotel());
-    xml.writeStartElement(PAYMENTS, "ReservationID");
-    xml.writeStartElement(COMMON, "UniqueID");
-    xml.writeAttribute("type", "EXTERNAL");
-    xml.writeCharacters(payment.reservation());
-    xml.writeEndElement();
-    xml.writeEndElement();
-    xml.writeEndElement();
-    xml.writeEndElement();
-  }
-
+  /** Anything but a clear answer counts as a failure, so the payment is sent again. */
   static PostingResult result(byte[] answer) {
     try {
-      Document document = SafeXml.read(answer);
-      NodeList results = document.getElementsByTagNameNS("*", "Result");
+      NodeList results =
+          SafeXml.read(answer == null ? new byte[0] : answer).getElementsByTagNameNS("*", "Result");
       if (results.getLength() != 1) {
         return PostingResult.FAILED;
       }

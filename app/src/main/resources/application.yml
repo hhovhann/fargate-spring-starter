@@ -12,6 +12,9 @@ spring:
     url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}
     username: ${DB_USER:starter}
     password: ${DB_PASSWORD:starter}
+    hikari:
+      # Opera waits for our answer, so we say soon that the database is away.
+      connection-timeout: 5000
 
 app:
   onprem:
@@ -24,6 +27,12 @@ app:
     connect-timeout: 10s
     reconnect-pause: 5s
     max-message-size: 256KB
+    lock-duration: 30s
+  payments:
+    max-attempts: 8
+    first-pause: 5s
+    claim-for: 30s
+    poll-pause: 1s
   payments-out:
     cloud-url: ${OHIP_PAYMENTS_URL}
     onprem-url: ${OWS_PAYMENTS_URL}

@@ -10,11 +10,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class BookingTest {
 
+  private static final EventId ID = new EventId(Source.OHIP, "e-1");
+
   @Test
   void keepsTheFourFacts() {
-    Booking booking = new Booking(Source.OHIP, "NEW_RESERVATION", "DEMO1", "R-1001");
+    Booking booking = new Booking(ID, "NEW_RESERVATION", "DEMO1", "R-1001");
 
-    assertThat(booking.source()).isEqualTo(Source.OHIP);
+    assertThat(booking.id()).isEqualTo(ID);
     assertThat(booking.event()).isEqualTo("NEW_RESERVATION");
     assertThat(booking.hotel()).isEqualTo("DEMO1");
     assertThat(booking.reservation()).isEqualTo("R-1001");
@@ -33,7 +35,7 @@ class BookingTest {
         "<R-1>"
       })
   void refusesValuesThatAreNotPlainIdentifiers(String reservation) {
-    assertThatThrownBy(() -> new Booking(Source.OXI, "NEW_RESERVATION", "DEMO1", reservation))
+    assertThatThrownBy(() -> new Booking(ID, "NEW_RESERVATION", "DEMO1", reservation))
         .isInstanceOf(InvalidFieldException.class)
         .hasMessage("The field 'reservation' is missing or not allowed");
   }
@@ -42,8 +44,8 @@ class BookingTest {
   void acceptsTheLongestValueAndRefusesOneMore() {
     String longest = "R".repeat(64);
 
-    assertThat(new Booking(Source.OXI, "E", "H", longest).reservation()).isEqualTo(longest);
-    assertThatThrownBy(() -> new Booking(Source.OXI, "E", "H", longest + "R"))
+    assertThat(new Booking(ID, "E", "H", longest).reservation()).isEqualTo(longest);
+    assertThatThrownBy(() -> new Booking(ID, "E", "H", longest + "R"))
         .isInstanceOf(InvalidFieldException.class);
   }
 }

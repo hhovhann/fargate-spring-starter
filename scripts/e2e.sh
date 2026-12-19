@@ -46,13 +46,16 @@ post "broken XML is refused" 400 /opera/onprem/bookings text/xml "<broken"
 
 echo "Payments"
 post "a payment for a Cloud hotel is accepted" 202 /api/payments application/json @samples/payment-cloud.json
-wait_until "and posted through OHIP" 5 printed "OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED"
+wait_until "and posted through OHIP" 10 printed "OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED"
+post "the same payment again is accepted" 202 /api/payments application/json @samples/payment-cloud.json
 post "a payment for a 5.6 hotel is accepted" 202 /api/payments application/json @samples/payment-onprem.json
-wait_until "and posted through OWS" 5 printed "OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR result=POSTED"
-post "the same payment again is safe" 202 /api/payments application/json @samples/payment-cloud.json
-wait_until "and not posted twice" 5 printed "amount=120.00 EUR result=ALREADY_POSTED"
+wait_until "and posted through OWS" 10 printed "OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR result=POSTED"
+if [ "$(times 'amount=120.00 EUR result=')" = 1 ]; then ok "the repeated payment was sent once"; else bad "the repeated payment was sent again"; fi
 post "a payment with a card number is refused" 400 /api/payments application/json \
   '{"transactionId":"T-3","hotel":"DEMO1","reservation":"R-1","amount":1,"currency":"EUR","cardNumber":"4111111111111111"}'
+
+echo "Overview"
+if curl -fsS -m 10 "$APP/api/messages" | grep -q '"T-1".*"POSTED"\|"POSTED".*"T-1"'; then ok "the saved payment is shown as posted"; else bad "the saved payment is not shown"; fi
 
 echo "Private data"
 if [ "$(times 'Sample Guest')" = 0 ] && [ "$(times '4111111111111111')" = 0 ]; then

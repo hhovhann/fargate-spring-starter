@@ -42,6 +42,7 @@ public final class FakeOperaPayments {
   private final HttpServer server;
   private final Set<String> references = ConcurrentHashMap.newKeySet();
   private final List<String> posted = new CopyOnWriteArrayList<>();
+  private final List<String> attempts = new CopyOnWriteArrayList<>();
   private volatile Mood mood = Mood.NORMAL;
 
   /** Port 0 picks a free port. */
@@ -68,6 +69,11 @@ public final class FakeOperaPayments {
   /** Every payment on a guest's bill: way in, hotel, reservation, amount, reference. */
   public List<String> posted() {
     return List.copyOf(posted);
+  }
+
+  /** The reference of every payment somebody tried to post, also the refused ones. */
+  public List<String> attempts() {
+    return List.copyOf(attempts);
   }
 
   private void answer(HttpExchange exchange, Handler handler) throws IOException {
@@ -129,6 +135,7 @@ public final class FakeOperaPayments {
   }
 
   private boolean post(String payment, String reference) {
+    attempts.add(reference);
     if (!references.add(reference)) {
       return false;
     }

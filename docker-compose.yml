@@ -15,8 +15,12 @@ services:
       interval: 2s
       retries: 60
   fake-opera:
+    image: starter-fake-opera
     build: { context: ., target: fake-opera }
+    environment:
+      PAUSE_MS: "${PAUSE_MS:-5000}"
   app:
+    image: "${APP_IMAGE:-starter-app}"
     build: { context: ., target: app }
     environment:
       DB_HOST: mysql

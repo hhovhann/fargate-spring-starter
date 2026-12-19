@@ -16,7 +16,8 @@ class OhipPropertiesTest {
               "app.ohip.chain=DEMO",
               "app.ohip.connect-timeout=1s",
               "app.ohip.reconnect-pause=1s",
-              "app.ohip.max-message-size=1KB");
+              "app.ohip.max-message-size=1KB",
+              "app.ohip.lock-duration=1s");
 
   @Test
   void refusesAnUnencryptedAddress() {

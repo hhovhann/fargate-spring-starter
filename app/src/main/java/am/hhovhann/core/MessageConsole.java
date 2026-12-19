@@ -7,5 +7,5 @@ public interface MessageConsole {
 
   void paymentReceived(Payment payment);
 
-  void paymentSent(Payment payment, OperaVersion opera, PostingResult result);
+  void paymentSent(DuePayment due, OperaVersion opera, PostingResult result);
 }

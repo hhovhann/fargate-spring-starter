@@ -1,12 +1,12 @@
 package am.hhovhann.adapters.web;
 
 import am.hhovhann.application.PaymentForwarding;
-import am.hhovhann.core.PostingResult;
+import am.hhovhann.core.Payment;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** The payment system calls this when a guest has paid. */
@@ -20,10 +20,10 @@ class PaymentController {
   }
 
   @PostMapping("/api/payments")
-  ResponseEntity<Map<String, PostingResult>> receive(@RequestBody PaymentRequest request) {
-    PostingResult result = forwarding.forward(request.toPayment());
-    HttpStatus status =
-        result == PostingResult.FAILED ? HttpStatus.BAD_GATEWAY : HttpStatus.ACCEPTED;
-    return ResponseEntity.status(status).body(Map.of("result", result));
+  @ResponseStatus(HttpStatus.ACCEPTED)
+  Map<String, String> receive(@RequestBody PaymentRequest request) {
+    Payment payment = request.toPayment();
+    forwarding.receive(payment);
+    return Map.of("transactionId", payment.transactionId());
   }
 }

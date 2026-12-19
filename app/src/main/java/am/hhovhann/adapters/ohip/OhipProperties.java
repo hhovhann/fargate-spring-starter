@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
  * @param connectTimeout how long one attempt to connect may take
  * @param reconnectPause how long to wait before connecting again
  * @param maxMessageSize a larger event ends the connection
+ * @param lockDuration after this time without a sign of life, another copy of the app takes over
  */
 @Validated
 @ConfigurationProperties("app.ohip")
@@ -25,7 +26,8 @@ record OhipProperties(
     @NotBlank String chain,
     @NotNull Duration connectTimeout,
     @NotNull Duration reconnectPause,
-    @NotNull DataSize maxMessageSize) {
+    @NotNull DataSize maxMessageSize,
+    @NotNull Duration lockDuration) {
 
   @AssertTrue(message = "app.ohip.url must start with wss://")
   boolean isEncryptedOrAllowed() {

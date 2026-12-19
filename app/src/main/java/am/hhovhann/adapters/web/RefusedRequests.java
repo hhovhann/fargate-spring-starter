@@ -1,12 +1,15 @@
 package am.hhovhann.adapters.web;
 
 import am.hhovhann.core.InvalidFieldException;
+import am.hhovhann.core.PaymentConflictException;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
@@ -33,6 +36,20 @@ class RefusedRequests {
       return refuse(shown, "The field '" + shown + "' is not accepted");
     }
     return refuse("(none)", "The message cannot be read");
+  }
+
+  @ExceptionHandler
+  ProblemDetail conflict(PaymentConflictException e) {
+    log.warn("payment refused, transactionId used before");
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+  }
+
+  /** Never answer "OK" for something we did not save: the sender has to try again. */
+  @ExceptionHandler({DataAccessException.class, TransactionException.class})
+  ProblemDetail notSaved(RuntimeException e) {
+    log.error("message not saved cause={}", e.getClass().getSimpleName());
+    return ProblemDetail.forStatusAndDetail(
+        HttpStatus.SERVICE_UNAVAILABLE, "Not saved, please send it again");
   }
 
   private static ProblemDetail refuse(String field, String detail) {

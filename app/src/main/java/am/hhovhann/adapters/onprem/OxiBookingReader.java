@@ -2,6 +2,7 @@ package am.hhovhann.adapters.onprem;
 
 import am.hhovhann.adapters.SafeXml;
 import am.hhovhann.core.Booking;
+import am.hhovhann.core.EventId;
 import am.hhovhann.core.InvalidFieldException;
 import am.hhovhann.core.Source;
 import org.springframework.stereotype.Component;
@@ -18,7 +19,10 @@ class OxiBookingReader {
   Booking read(byte[] xml) {
     Element event = single(root(xml), "ReservationEvent");
     return new Booking(
-        Source.OXI, text(event, "Type"), text(event, "HotelCode"), text(event, "Reference"));
+        new EventId(Source.OXI, text(event, "EventId")),
+        text(event, "Type"),
+        text(event, "HotelCode"),
+        text(event, "Reference"));
   }
 
   private static Element root(byte[] xml) {

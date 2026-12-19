@@ -1,1 +1,7 @@
-{"transactionId": "T-1", "hotel": "DEMO1", "reservation": "R-1001", "amount": 120.00, "currency": "EUR"}
+{
+  "transactionId": "T-1",
+  "hotel": "DEMO1",
+  "reservation": "R-1001",
+  "amount": 120.00,
+  "currency": "EUR"
+}

@@ -1,6 +1,7 @@
 package am.hhovhann.adapters.console;
 
 import am.hhovhann.core.Booking;
+import am.hhovhann.core.DuePayment;
 import am.hhovhann.core.MessageConsole;
 import am.hhovhann.core.OperaVersion;
 import am.hhovhann.core.Payment;
@@ -19,7 +20,8 @@ class LogMessageConsole implements MessageConsole {
   public void bookingReceived(Booking booking) {
     messages.info(
         "IN   %-5s event=%-18s hotel=%s reservation=%s"
-            .formatted(booking.source(), booking.event(), booking.hotel(), booking.reservation()));
+            .formatted(
+                booking.id().source(), booking.event(), booking.hotel(), booking.reservation()));
   }
 
   @Override
@@ -28,13 +30,15 @@ class LogMessageConsole implements MessageConsole {
   }
 
   @Override
-  public void paymentSent(Payment payment, OperaVersion opera, PostingResult result) {
+  public void paymentSent(DuePayment due, OperaVersion opera, PostingResult result) {
     String through =
         switch (opera) {
           case CLOUD -> "OHIP";
           case ONPREM -> "OWS";
         };
-    messages.info("OUT  %-5s %s result=%s".formatted(through, describe(payment), result));
+    messages.info(
+        "OUT  %-5s %s result=%s attempt=%d"
+            .formatted(through, describe(due.payment()), result, due.attempt()));
   }
 
   private static String describe(Payment payment) {

@@ -1,8 +1,10 @@
 package am.hhovhann.adapters.ohip;
 
 import java.net.http.WebSocket;
+import java.time.Duration;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /** One open connection: says hello, subscribes, and hands over each event in order. */
@@ -23,8 +25,11 @@ class OhipConnection implements WebSocket.Listener {
     this.onEvent = onEvent;
   }
 
-  void awaitClosed() throws InterruptedException {
-    closed.await();
+  /**
+   * @return false when the connection is still open after {@code time}
+   */
+  boolean awaitClosed(Duration time) throws InterruptedException {
+    return closed.await(time.toMillis(), TimeUnit.MILLISECONDS);
   }
 
   @Override

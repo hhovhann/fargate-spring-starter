@@ -7,6 +7,7 @@ import am.hhovhann.IntegrationTest;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,16 @@ class OnPremBookingApiTest extends IntegrationTest {
 
     assertThat(output)
         .containsOnlyOnce("IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001");
+  }
+
+  @Test
+  void theSameBookingAgainIsAcceptedButPrintedOnce(CapturedOutput output) {
+    String xml = booking("<Reference>R-2003</Reference>");
+
+    assertThat(send(xml)).isEqualTo(200);
+    assertThat(send(xml)).isEqualTo(200);
+
+    assertThat(output).containsOnlyOnce("reservation=R-2003");
   }
 
   static Stream<Named<String>> refusedMessages() {
@@ -84,15 +95,19 @@ class OnPremBookingApiTest extends IntegrationTest {
     assertThat(send(booking("<Reference>R-2002</Reference>" + privateData))).isEqualTo(200);
 
     assertThat(output).contains("reservation=R-2002").doesNotContain(GUEST, CARD);
+    assertThat(isStoredAnywhere("R-2002")).isTrue();
+    assertThat(isStoredAnywhere(GUEST)).isFalse();
+    assertThat(isStoredAnywhere(CARD)).isFalse();
   }
 
   private static String booking(String content) {
     return """
     <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>
-    <ReservationEvent><Type>NEW_RESERVATION</Type><HotelCode>DEMO2</HotelCode>%s</ReservationEvent>
+    <ReservationEvent><EventId>%s</EventId><Type>NEW_RESERVATION</Type>
+        <HotelCode>DEMO2</HotelCode>%s</ReservationEvent>
     </soap:Body></soap:Envelope>\
     """
-        .formatted(content);
+        .formatted(UUID.randomUUID(), content);
   }
 
   private int send(String xml) {

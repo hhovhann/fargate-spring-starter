@@ -8,20 +8,23 @@ public final class FakeOperaDemo {
 
   private static final int EVENTS_PORT = 8090;
   private static final int PAYMENTS_PORT = 8091;
-  private static final long PAUSE_MS = 5000;
+  private static final String DEFAULT_PAUSE_MS = "5000";
   private static final List<String> EVENTS =
       List.of("NEW_RESERVATION", "UPDATE_RESERVATION", "CANCEL_RESERVATION");
 
   private FakeOperaDemo() {}
 
   public static void main(String[] args) throws InterruptedException, IOException {
+    long pauseMs = Long.parseLong(System.getenv().getOrDefault("PAUSE_MS", DEFAULT_PAUSE_MS));
     FakeOperaCloud opera = new FakeOperaCloud(EVENTS_PORT).startAndWait();
     new FakeOperaPayments(PAYMENTS_PORT).start();
     System.out.println("fake opera: events on " + EVENTS_PORT + ", payments on " + PAYMENTS_PORT);
     for (int i = 0; ; i++) {
-      Thread.sleep(PAUSE_MS);
-      String reservation = "R-" + (1001 + i / EVENTS.size());
+      Thread.sleep(pauseMs);
+      // Every event has its own number, so that a missing or doubled one is easy to see.
+      String reservation = "R-" + (1001 + i);
       opera.publish(new FakeEvent(EVENTS.get(i % EVENTS.size()), "DEMO1", reservation));
+      System.out.println("fake opera: sent " + reservation);
     }
   }
 }
