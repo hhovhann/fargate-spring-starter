@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,6 +53,12 @@ class PaymentApiTest extends IntegrationTest {
     String address = "http://localhost:" + opera.port();
     settings.add("app.payments-out.cloud-url", () -> address);
     settings.add("app.payments-out.onprem-url", () -> address + "/ows");
+  }
+
+  // All tests share one database. A payment somebody left waiting would be sent here as well.
+  @BeforeEach
+  void startWithoutWaitingPayments() {
+    jdbc.sql("delete from payment where state = 'PENDING'").update();
   }
 
   @AfterEach
@@ -102,13 +109,11 @@ class PaymentApiTest extends IntegrationTest {
   @CsvSource({"DEMO1, REFUSES", "DEMO1, SLOW", "DEMO2, REFUSES", "DEMO2, SLOW"})
   void triesAgainUntilOperaTakesIt(String hotel, Mood mood, CapturedOutput output) {
     send(http(PAYMENTS), payment(transactionId, hotel, ""));
-    opera.behave(mood);
-    forwarding.sendDue();
-    assertThat(output).contains("result=FAILED attempt=1");
+    opera.behaveOnce(mood);
 
-    opera.behave(Mood.NORMAL);
     sendUntilStateIs("POSTED");
 
+    assertThat(output).contains("result=FAILED attempt=1");
     // A slow Opera may have taken the first attempt after all: still one line on the bill.
     assertThat(posted()).hasSize(1);
   }

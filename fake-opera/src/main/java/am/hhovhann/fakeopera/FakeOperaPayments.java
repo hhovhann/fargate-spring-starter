@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -43,6 +44,7 @@ public final class FakeOperaPayments {
   private final Set<String> references = ConcurrentHashMap.newKeySet();
   private final List<String> posted = new CopyOnWriteArrayList<>();
   private final List<String> attempts = new CopyOnWriteArrayList<>();
+  private final AtomicReference<Mood> next = new AtomicReference<>();
   private volatile Mood mood = Mood.NORMAL;
 
   /** Port 0 picks a free port. */
@@ -66,6 +68,11 @@ public final class FakeOperaPayments {
     mood = newMood;
   }
 
+  /** Only for the next call. After it everything is as before, however fast the app tries again. */
+  public void behaveOnce(Mood once) {
+    next.set(once);
+  }
+
   /** Every payment on a guest's bill: way in, hotel, reservation, amount, reference. */
   public List<String> posted() {
     return List.copyOf(posted);
@@ -78,11 +85,13 @@ public final class FakeOperaPayments {
 
   private void answer(HttpExchange exchange, Handler handler) throws IOException {
     try (exchange) {
-      if (mood == Mood.SLOW) {
+      Mood once = next.getAndSet(null);
+      Mood now = once == null ? mood : once;
+      if (now == Mood.SLOW) {
         Thread.sleep(SLOW_MS);
       }
       Answer answer =
-          mood == Mood.REFUSES ? new Answer(500, "") : handler.handle(exchange, body(exchange));
+          now == Mood.REFUSES ? new Answer(500, "") : handler.handle(exchange, body(exchange));
       byte[] text = answer.text().getBytes(StandardCharsets.UTF_8);
       exchange.sendResponseHeaders(answer.status(), text.length == 0 ? -1 : text.length);
       exchange.getResponseBody().write(text);

@@ -104,8 +104,8 @@ trivy() { # two can run at the same time, so each kind has its own cache
 
 image() {
   # Builds the system part again each time, or a laptop would keep the fixes of the day it was first built.
-  docker build -q -t "$APP_IMAGE" --target app --no-cache-filter runtime "$src" &&
-    docker build -q -t starter-fake-opera --target fake-opera "$src" &&
+  docker build --progress=plain -t "$APP_IMAGE" --target app --no-cache-filter runtime "$src" &&
+    docker build --progress=plain -t starter-fake-opera --target fake-opera "$src" &&
     trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$APP_IMAGE"
 }
 
