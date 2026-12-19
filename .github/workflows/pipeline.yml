@@ -1,0 +1,83 @@
+# Every push and pull request passes the checks of scripts/check.sh. Run the same script on a laptop.
+name: pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false # one stopped check must not hide the others
+      matrix:
+        # The image is scanned and tested in one job, so both look at the same one.
+        checks: [build, tests, security, infrastructure, image e2e]
+    name: ${{ matrix.checks }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the search for keys reads the whole history
+      - run: |
+          # shellcheck disable=SC2086 # "image e2e" is two names on purpose
+          scripts/check.sh $CHECKS
+        env:
+          CHECKS: ${{ matrix.checks }}
+      - name: Keep the tested image for the release
+        if: matrix.checks == 'image e2e' && vars.RELEASE == 'on'
+        run: docker save starter-app | gzip > target/checks/image.tar.gz
+      - if: matrix.checks == 'image e2e' && vars.RELEASE == 'on'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: |
+            target/checks/image.tar.gz
+            target/checks/image.id
+          retention-days: 1
+
+  # Switched off: nothing runs in a cloud. To switch it on, set the repository variable RELEASE to "on",
+  # add AWS_REGION and AWS_DEPLOY_ROLE_ARN, and name the people who approve in the environment "production".
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RELEASE == 'on'
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      id-token: write # a login for AWS that ends after this run, instead of a stored key
+    env:
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - name: Is it the image that was tested?
+        run: |
+          docker load -i image.tar.gz
+          test "$(docker image inspect --format '{{.Id}}' starter-app)" = "$(cat image.id)"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Push, and release exactly that image by its digest
+        run: |
+          repo=$(aws ecr describe-repositories --repository-names starter --query 'repositories[0].repositoryUri' --output text)
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${repo%%/*}"
+          docker tag starter-app "$repo:$TAG" && docker push -q "$repo:$TAG"
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' "$repo:$TAG")
+          aws ecs describe-task-definition --task-definition starter --query taskDefinition |
+            jq --arg image "$image" '.containerDefinitions[0].image = $image | {family, networkMode, cpu, memory,
+              executionRoleArn, requiresCompatibilities, runtimePlatform, containerDefinitions}' > new.json
+          new=$(aws ecs register-task-definition --cli-input-json file://new.json \
+            --query taskDefinition.taskDefinitionArn --output text)
+          aws ecs update-service --cluster starter --service app --task-definition "$new" > /dev/null
+          aws ecs wait services-stable --cluster starter --services app
+          # AWS goes back to the old version by itself when the new one is unhealthy. That is no success.
+          test "$new" = "$(aws ecs describe-services --cluster starter --services app \
+            --query 'services[0].taskDefinition' --output text)"

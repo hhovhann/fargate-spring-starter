@@ -43,6 +43,8 @@ docker compose up -d --no-build --quiet-pull
 echo "Start"
 wait_until "the app is ready" 90 curl -fsS -m 3 "$APP/actuator/health/readiness"
 
+echo "Image $(docker inspect --format '{{.Image}}' "$(docker compose ps -q app)")"
+
 echo "Bookings"
 wait_until "a booking from Opera Cloud is printed" 30 printed "IN   OHIP  event="
 post "a booking from Opera 5.6 is accepted" 200 /opera/onprem/bookings text/xml @samples/booking-onprem.xml

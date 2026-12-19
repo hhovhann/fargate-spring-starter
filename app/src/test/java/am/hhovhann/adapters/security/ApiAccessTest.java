@@ -5,24 +5,33 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import am.hhovhann.IntegrationTest;
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /** Who may call what, with the settings the app has in production: no API page. */
 @ExtendWith(OutputCaptureExtension.class)
 class ApiAccessTest extends IntegrationTest {
 
   private static final String WRONG = "test-key-nobody";
+
+  @Autowired
+  @Qualifier("requestMappingHandlerMapping")
+  private RequestMappingHandlerMapping mapping;
 
   // Good messages, so a call that gets through by mistake is a success and not just another error.
   enum Call {
@@ -122,6 +131,30 @@ class ApiAccessTest extends IntegrationTest {
   void whatNobodyOpenedIsClosed(String method, String path) {
     assertThat(status(http(), method, path)).isEqualTo(401);
     assertThat(status(http(SUPPORT), method, path)).isEqualTo(403);
+  }
+
+  // Asks the app itself for its endpoints, so a new one is in this test from its first day.
+  @Test
+  void everyEndpointTheAppHasNeedsAKey() {
+    record Endpoint(String method, String path) {}
+    List<Endpoint> all =
+        mapping.getHandlerMethods().entrySet().stream()
+            .filter(one -> one.getValue().getBeanType().getName().startsWith("am.hhovhann"))
+            .flatMap(one ->
+                one.getKey().getPatternValues().stream()
+                    .map(path -> new Endpoint(methodOf(one.getKey()), path)))
+            .toList();
+
+    assertThat(all).hasSizeGreaterThanOrEqualTo(Call.values().length);
+    assertThat(all)
+        .allSatisfy(one -> assertThat(status(http(), one.method(), one.path())).isEqualTo(401));
+  }
+
+  private static String methodOf(RequestMappingInfo endpoint) {
+    return endpoint.getMethodsCondition().getMethods().stream()
+        .findFirst()
+        .map(Enum::name)
+        .orElse("GET");
   }
 
   @ParameterizedTest(name = "[{index}] {0}")

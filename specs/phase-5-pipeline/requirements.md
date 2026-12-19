@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Build | Maven, Spotless, Checkstyle, ArchUnit | Format, size or structure rules are broken |
 | 2 | Tests | JUnit, Testcontainers | A test fails, also one on real MySQL |
-| 3 | Security | Semgrep, Gitleaks, OSV-Scanner | The code has a known kind of hole, a secret, or a library with a known problem |
+| 3 | Security | Semgrep, Gitleaks, OSV-Scanner, zizmor | The code has a known kind of hole, a secret, a library with a known problem, or an unsafe workflow |
 | 4 | Infrastructure | Terraform, Trivy | Terraform is invalid or unsafe |
 | 5 | Image | Trivy | The image has a high or critical problem that can be fixed |
 | 6 | End to end | `scripts/e2e.sh` | The real image fails a scenario |
@@ -20,6 +20,7 @@
 - **R5** The image that is scanned is the one tested end to end. The result names its digest.
 - **R6** Every tool and every GitHub action has a fixed version.
 - **R7** An exception names the finding, the reason and an end date. After that date the check stops again.
+  The keys of the demo are no exception: they are public on purpose, and listed by name.
 
 ## On GitHub
 

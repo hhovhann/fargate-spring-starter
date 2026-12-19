@@ -9,7 +9,7 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 - [x] **4. Protected API:** API keys and Swagger. [Spec](phase-4-protected-api/requirements.md)
 - [ ] **5. Pipeline:** all checks in one script and on GitHub, and one bad change that gets stopped. The deploy step is written but switched off. [Spec](phase-5-pipeline/requirements.md)
 - [ ] **6. Infrastructure to show:** Terraform for AWS checked, the steps to deploy explained, how to scale and secure the real system, OCI compared beside it. Nothing is created. [Notes](backlog/infrastructure.md)
-- [ ] **7. Demo:** one command, a page to share, and a recorded video.
+- [ ] **7. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
 
 ## Explained in the demo, not built
 

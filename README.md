@@ -79,6 +79,28 @@ again and counts the missing bookings. It does this with the version before the 
 **Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.
 `scripts/e2e.sh` needs only Docker: it starts the real images, sends every sample and checks the console.
 
+## Checks
+
+Every change passes the same six checks, on a laptop and on GitHub. The script needs only Docker, and the
+demo has to be stopped first, because the last check uses the same ports.
+
+```bash
+scripts/check.sh              # all of them
+scripts/check.sh security     # only one
+```
+
+| Check | Stops a change when |
+|---|---|
+| `build` | format, size or structure rules are broken |
+| `tests` | a test fails, also one on a real MySQL |
+| `security` | there is a known kind of hole, a key in the code, an old library with a known problem, or an unsafe workflow |
+| `infrastructure` | Terraform is invalid or unsafe |
+| `image` | the Docker image has a serious problem that can be fixed |
+| `e2e` | the real image fails a scenario |
+
+**Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twelve.
+
 | Folder | What is in it |
 |---|---|
 | `specs/` | What we build and why. Start here |
@@ -115,8 +137,9 @@ curl $(terraform output -raw url)/api/hello
 Push the repo (private is fine). In the repo settings, under Variables, add:
 `AWS_REGION` = `eu-central-1` and `AWS_DEPLOY_ROLE_ARN` = `terraform output -raw deploy_role_arn`.
 
-Now every push to `main` runs **ci** (tests, Terraform checks) and, if green, **deploy**
-(builds the image, pushes it, rolls it out, waits until healthy; a bad release rolls back by itself).
+Every push to `main` and every pull request runs the checks. The release behind them is switched off. The comment in
+`.github/workflows/pipeline.yml` says how to switch it on: it then waits for an approval, releases the tested image,
+and AWS goes back to the old version by itself if the new one is unhealthy.
 
 ## 4. Cost and clean-up
 

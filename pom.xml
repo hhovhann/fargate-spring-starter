@@ -29,6 +29,8 @@
     <java-websocket.version>1.6.0</java-websocket.version>
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
+    <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
+    <checkstyle.version>14.5.0</checkstyle.version>
   </properties>
 
   <build>
@@ -43,6 +45,37 @@
             <googleJavaFormat><version>${google-java-format.version}</version></googleJavaFormat>
             <removeUnusedImports/>
           </java>
+        </configuration>
+        <executions>
+          <execution>
+            <phase>validate</phase>
+            <goals><goal>check</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Only size: Spotless does the format, ArchUnit the structure. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>${checkstyle-plugin.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>${checkstyle.version}</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <includeTestSourceDirectory>true</includeTestSourceDirectory>
+          <checkstyleRules>
+            <module name="Checker">
+              <module name="FileLength"><property name="max" value="300"/></module>
+              <module name="TreeWalker">
+                <module name="MethodLength"><property name="max" value="30"/></module>
+                <module name="ParameterNumber"><property name="max" value="4"/></module>
+              </module>
+            </module>
+          </checkstyleRules>
         </configuration>
         <executions>
           <execution>
