@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: fargate-spring-starter
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}
+    username: ${DB_USER:starter}
+    password: ${DB_PASSWORD:starter}
+
+app:
+  onprem:
+    max-message-size: 256KB
+  ohip:
+    # No defaults: the app does not start without knowing which Opera Cloud and chain it listens to.
+    url: ${OHIP_URL}
+    chain: ${OHIP_CHAIN}
+    allow-unencrypted: ${OHIP_ALLOW_UNENCRYPTED:false}
+    connect-timeout: 10s
+    reconnect-pause: 5s
+    max-message-size: 256KB
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -43,6 +43,15 @@ IN   OXI   event=RESERVATION        hotel=DEMO2 reservation=R-2001
 | Post XML with an external entity | Files on our server can be read from outside |
 | Search the database and log for the sample guest name and card number | Personal or card data kept |
 
+## Demo: the crash
+
+1. Bookings arrive and are printed.
+2. We kill the app while Opera keeps sending.
+3. We show the saved position in the database, and the bookings that are missing.
+4. We start the app. It continues after the saved position and prints the missed bookings, each one once.
+
+Then the same with two copies: kill the one that listens, and the other takes over.
+
 ## Not included
 
 Booking policies, fees, messages to guests.

@@ -1,4 +1,5 @@
-# Local run: docker compose up -d  &&  OUTBOUND_URL=http://localhost:8089/partner/ack mvn spring-boot:run
+# The whole demo on one machine: docker compose up --build
+# Only this machine can reach it: the API has no login yet.
 services:
   mysql:
     image: mysql:8.4
@@ -7,9 +8,21 @@ services:
       MYSQL_USER: starter
       MYSQL_PASSWORD: starter
       MYSQL_ROOT_PASSWORD: root
-    ports: ["3306:3306"]
-  partner-stub:
-    image: wiremock/wiremock:3.9.1
-    ports: ["8089:8080"]
-    volumes:
-      - ./stubs:/home/wiremock
+    ports: ["127.0.0.1:3306:3306"]
+    healthcheck:
+      # Over the network on purpose: MySQL answers locally before it is really ready.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ustarter", "-pstarter"]
+      interval: 2s
+      retries: 60
+  fake-opera-cloud:
+    build: { context: ., target: fake-opera }
+  app:
+    build: { context: ., target: app }
+    environment:
+      DB_HOST: mysql
+      OHIP_URL: ws://fake-opera-cloud:8090
+      OHIP_ALLOW_UNENCRYPTED: "true"
+      OHIP_CHAIN: DEMO
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>am.hhovhann</groupId>
+    <artifactId>fargate-spring-starter</artifactId>
+    <version>0.1.0</version>
+  </parent>
+
+  <artifactId>fake-opera</artifactId>
+  <description>Stands in for Opera Cloud in tests and in the demo. Never part of the app image.</description>
+
+  <dependencies>
+    <dependency><groupId>org.java-websocket</groupId><artifactId>Java-WebSocket</artifactId><version>${java-websocket.version}</version></dependency>
+    <dependency><groupId>tools.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
+  </dependencies>
+
+  <build>
+    <finalName>fake-opera</finalName>
+    <plugins>
+      <!-- The libraries sit next to the jar, so the image needs no extra packaging. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>copy-dependencies</goal></goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,5 +1,0 @@
-<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
-  <soap:Body>
-    <ReservationEvent><EventId>ev-1002</EventId><Type>RESERVATION_CREATED</Type><HotelCode>DEMO1</HotelCode><Reference>R-1002</Reference></ReservationEvent>
-  </soap:Body>
-</soap:Envelope>

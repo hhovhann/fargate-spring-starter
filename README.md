@@ -1,38 +1,50 @@
 # fargate-spring-starter
 
-An empty Spring Boot service on AWS, built the way a real migration would start:
-Java 25, Spring Boot 4, MySQL with Flyway, Docker, Terraform, ECS Fargate behind a load balancer,
-autoscaling, and GitHub Actions with no stored AWS keys.
+A small service between hotel systems and a payment system, with its full delivery cycle:
+specs, tests, security checks, a Docker image and infrastructure as code.
 
 ```
- Internet ──> ALB (port 80) ──> ECS Fargate: 2-4 tasks ──> RDS MySQL 8.4
-                                    ^                          (password in Secrets Manager)
- GitHub push ──> CI: build + test ──> Deploy: image -> ECR -> new task definition -> rolling update
+ Opera Cloud (OHIP) --events--> app --> console
+ Opera 5.6 (OXI) -----XML-----> app --> console
 ```
 
-| Endpoint | Shows |
-|---|---|
-| `POST /api/inbound/json` | A partner sends a JSON message: saved first, 202 back, forwarded to the next system |
-| `POST /api/inbound/xml` | Same for a SOAP/XML envelope, with a SOAP acknowledgement back |
-| `GET /api/hello` | Which task answered: refresh and the task name changes |
-| `POST /api/notes`, `GET /api/notes` | The app writes to and reads from the database |
-| `GET /api/work?ms=300` | Burns CPU, so autoscaling adds tasks under load |
-| `GET /actuator/health/readiness` | What the load balancer checks |
+Opera is simulated, and nothing has to run in a cloud. What comes next is in
+[specs/roadmap.md](specs/roadmap.md).
 
-## 1. Run locally (10 min)
+## 1. Run the demo
 
-Needs Java 25, Maven, Docker.
+Needs only Docker.
 
 ```bash
-docker compose up -d
-OUTBOUND_URL=http://localhost:8089/partner/ack mvn spring-boot:run   # WireMock stub = "next system"
-curl localhost:8080/api/hello
-curl -X POST localhost:8080/api/inbound/json -H 'Content-Type: application/json' -d @samples/event.json
-curl -X POST localhost:8080/api/inbound/xml  -H 'Content-Type: text/xml' -d @samples/event.xml
-curl -X POST localhost:8080/api/notes -H 'Content-Type: application/json' -d '{"text":"hi"}'
-curl localhost:8080/api/notes
-mvn verify            # tests on a real MySQL in Docker
+docker compose up --build
 ```
+
+Bookings from the fake Opera Cloud appear on the console every few seconds. In a second terminal,
+send one the way Opera 5.6 does:
+
+```bash
+curl -i -H 'Content-Type: text/xml' --data-binary @samples/booking-onprem.xml \
+  http://localhost:8080/opera/onprem/bookings
+```
+
+```
+IN   OHIP  event=UPDATE_RESERVATION hotel=DEMO1 reservation=R-1001
+IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001
+```
+
+Stop it with `docker compose down -v`.
+
+**Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.
+
+| Folder | What is in it |
+|---|---|
+| `specs/` | What we build and why. Start here |
+| `app/` | The service: `core`, `application` and one adapter for each outside system |
+| `fake-opera/` | The stand-in for Opera Cloud |
+| `infra/` | Terraform for AWS |
+
+> Sections 2 to 4 explain the steps on AWS. They cost money and are not part of the demo.
+> They still describe the first version of the app and are updated in phase 6.
 
 ## 2. Deploy to AWS (30-40 min, first time)
 
@@ -63,18 +75,7 @@ Push the repo (private is fine). In the repo settings, under Variables, add:
 Now every push to `main` runs **ci** (tests, Terraform checks) and, if green, **deploy**
 (builds the image, pushes it, rolls it out, waits until healthy; a bad release rolls back by itself).
 
-## 4. Video script (5-7 min)
-
-1. The diagram above, 20 seconds.
-2. `mvn verify` locally: tests pass on real MySQL.
-3. Change the message in `/hello`, push, show the two GitHub Actions running.
-4. Refresh `/api/hello`: the new version answers, and the task name alternates between 2 tasks.
-5. Send `samples/event.json` and `samples/event.xml`: saved, acknowledged, logged in CloudWatch.
-6. `./scripts/watch.sh` in one terminal, `./scripts/load.sh <url>` in another: tasks go 2 -> 3 -> 4,
-   then back to 2 a few minutes after the load stops.
-7. One slide from `docs/next-steps.md`: how a real system would move onto this, slice by slice.
-
-## 5. Cost and clean-up
+## 4. Cost and clean-up
 
 Roughly $1.50-2 a day while running (ALB, small RDS, 2 small tasks, public IPs). No NAT gateway.
 **After recording:** `terraform destroy -var github_repo=YOUR_USER/fargate-spring-starter`.
@@ -87,9 +88,3 @@ Roughly $1.50-2 a day while running (ALB, small RDS, 2 small tasks, public IPs).
 | HTTP on port 80 | No domain or certificate needed | HTTPS with ACM certificate, WAF |
 | Local Terraform state | One person, one demo | S3 state with locking |
 | Single RDS instance | Cheapest | Multi-AZ or Aurora |
-
-## Not checked yet
-
-The files were written and syntax-checked, but not built: first `mvn verify` on your machine is the
-check. Most likely fixes if something fails: the Spring Boot version in `pom.xml` (use the latest 4.0.x),
-or the Testcontainers MySQL import (`org.testcontainers.mysql.MySQLContainer` is the 2.x name).

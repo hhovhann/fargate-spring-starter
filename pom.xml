@@ -7,42 +7,48 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <!-- Use the latest 4.0.x when you build; change only this line. -->
-    <version>4.0.1</version>
+    <version>4.0.11</version>
     <relativePath/>
   </parent>
 
   <groupId>am.hhovhann</groupId>
   <artifactId>fargate-spring-starter</artifactId>
   <version>0.1.0</version>
-  <name>fargate-spring-starter</name>
-  <description>Empty Spring Boot service, deployed to AWS ECS Fargate with Terraform and GitHub Actions</description>
+  <packaging>pom</packaging>
+  <description>A small service between hotel systems and a payment system, with its full delivery cycle</description>
+
+  <modules>
+    <module>fake-opera</module>
+    <module>app</module>
+  </modules>
 
   <properties>
     <java.version>25</java.version>
+    <archunit.version>1.5.1</archunit.version>
+    <java-websocket.version>1.6.0</java-websocket.version>
+    <spotless.version>3.12.0</spotless.version>
+    <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
 
-  <dependencies>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-restclient</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
-    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-mysql</artifactId></dependency>
-    <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><scope>runtime</scope></dependency>
-
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-testcontainers</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-mysql</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope></dependency>
-  </dependencies>
-
   <build>
-    <finalName>app</finalName>
     <plugins>
+      <!-- Stops the build on unformatted code. Fix it with: mvn spotless:apply -->
       <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.version}</version>
+        <configuration>
+          <java>
+            <googleJavaFormat><version>${google-java-format.version}</version></googleJavaFormat>
+            <removeUnusedImports/>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <phase>validate</phase>
+            <goals><goal>check</goal></goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

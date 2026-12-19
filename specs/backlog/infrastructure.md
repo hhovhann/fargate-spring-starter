@@ -35,6 +35,7 @@ AWS is calculated from its public price list for the current design. The fake Op
 
 ## To confirm before building
 
+- The app now needs `OHIP_URL` and `OHIP_CHAIN` to start. The Terraform task definition does not set them yet.
 - OCI's free Arm VMs work as Kubernetes nodes.
 - The app passes its tests on the newest MySQL version as well as 8.4.
 - How to get HTTPS on OCI without buying a domain. On AWS, CloudFront provides it.

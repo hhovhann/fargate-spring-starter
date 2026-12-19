@@ -1,0 +1,10 @@
+app:
+  onprem:
+    max-message-size: 2KB
+  ohip:
+    # Nobody listens here: the app has to work without Opera Cloud.
+    url: ws://localhost:1
+    chain: DEMO
+    allow-unencrypted: true
+    connect-timeout: 2s
+    reconnect-pause: 200ms
