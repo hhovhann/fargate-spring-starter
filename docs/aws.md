@@ -56,18 +56,18 @@ This release is written and switched off.
 
 ```mermaid
 flowchart LR
-  Q[2 copies] -->|processors busier than 50 %| W[up to 4 copies]
+  Q[2 copies] -->|processors busier than 50 %| W[up to 6 copies]
   W -->|quiet again| Q
 ```
 
 - **Grows:** taking payments and sending them to Opera. Every copy can do both, and they never take the same payment.
 - **Does not grow:** the connection to Opera Cloud. Oracle allows one at a time for an app and a hotel chain, so one copy listens
   and another takes over within a minute.
-- **The limit is the database.** All copies share one. A bigger one is a change of one line and a short break.
+- **The limit is the database.** All copies share one. Each copy holds at most 5 connections, so six copies need 30, and
+  60 for the minutes of a release, when old and new ones run together. The smallest database allows about 80.
 
-**Tried on a laptop:** `scripts/load.sh` sends 2,000 payments to two copies, every fifth one twice at the same moment.
-None was lost and none was on a bill twice, at about 3,000 calls a second. It shows that the copies work together.
-It says nothing about the speed on AWS.
+**Tried on a laptop:** `scripts/load.sh` sends 2,000 payments to six copies, every fifth one twice at the same moment.
+None was lost and none was on a bill twice. It shows that the copies work together. It says nothing about the speed on AWS.
 
 ## What it would cost
 
@@ -79,7 +79,7 @@ It says nothing about the speed on AWS.
 | Four public addresses | $14.60 |
 | One managed password | $0.40 |
 | **Together, about $0.10 an hour** | **$72.04** |
-| With four copies all the time | $100.07 |
+| With six copies all the time | $128.09 |
 
 Traffic, logs ($0.63 for each GB) and the image store ($0.10 for each GB) come on top and are small here.
 Calculated from [AWS's public price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json)

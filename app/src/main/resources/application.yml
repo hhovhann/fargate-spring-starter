@@ -22,6 +22,8 @@ spring:
     hikari:
       # Opera waits for our answer, so we say soon that the database is away.
       connection-timeout: 5000
+      # Six copies share one small database, and twice as many while a release replaces them.
+      maximum-pool-size: 5
 
 app:
   # No default for app.callers: the app does not start without knowing who may call it.

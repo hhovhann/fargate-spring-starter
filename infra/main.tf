@@ -379,14 +379,14 @@ resource "aws_ecs_service" "app" {
   depends_on = [aws_lb_listener.https]
 }
 
-# ---------- Autoscaling: 2 to 4 tasks on CPU ----------
+# ---------- Autoscaling: 2 to 6 tasks on CPU ----------
 
 resource "aws_appautoscaling_target" "app" {
   service_namespace  = "ecs"
   resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.app.name}"
   scalable_dimension = "ecs:service:DesiredCount"
   min_capacity       = 2
-  max_capacity       = 4
+  max_capacity       = 6
 }
 
 resource "aws_appautoscaling_policy" "cpu" {
