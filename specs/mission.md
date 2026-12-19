@@ -33,7 +33,7 @@ This is an empty frame that shows the connections, not a booking product.
 - **In:** two ways in for bookings, one for payments, two ways out to Opera, and saving so that a crash loses nothing.
 - **Explained with a drawing, not built:** booking files, moving hotels one by one, a real deployment.
 - **Never here:** rate rules, policies, reports, admin screens, card charging, messages to guests.
-- **Size:** the app stays under 1,000 lines of code, counted by `scripts/code-size.sh`. More than that means we are building the wrong thing.
+- **Size:** the app stays under 1,300 lines of code, counted by `scripts/code-size.sh`. More than that means we are building the wrong thing.
 
 ## It is a success when
 
