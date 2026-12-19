@@ -1,0 +1,151 @@
+package am.hhovhann.fakeopera;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Takes payments like Opera Cloud (OHIP) and like Opera 5.6 (OWS). It follows the paths and field
+ * names of Oracle's public documents, asks for no login, and refuses a reference it already has.
+ * How a real Opera answers to such a reference is not documented: that part is our assumption.
+ */
+public final class FakeOperaPayments {
+
+  public enum Mood {
+    NORMAL,
+    REFUSES,
+    SLOW
+  }
+
+  private static final long SLOW_MS = 4000;
+  private static final String OWS_ANSWER =
+      """
+      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>\
+      <MakePaymentResponse xmlns="http://webservices.micros.com/og/4.3/ResvAdvanced/">%s\
+      </MakePaymentResponse></soap:Body></soap:Envelope>\
+      """;
+
+  private final JsonMapper json = new JsonMapper();
+  private final HttpServer server;
+  private final Set<String> references = ConcurrentHashMap.newKeySet();
+  private final List<String> posted = new CopyOnWriteArrayList<>();
+  private final List<String> attempts = new CopyOnWriteArrayList<>();
+  private volatile Mood mood = Mood.NORMAL;
+
+  /** Port 0 picks a free port. */
+  public FakeOperaPayments(int port) throws IOException {
+    server = HttpServer.create(new InetSocketAddress(port), 0);
+    server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+    server.createContext("/csh/v1/hotels/", exchange -> answer(exchange, this::ohip));
+    server.createContext("/ows/ResvAdvanced.asmx", exchange -> answer(exchange, this::ows));
+  }
+
+  public FakeOperaPayments start() {
+    server.start();
+    return this;
+  }
+
+  public int port() {
+    return server.getAddress().getPort();
+  }
+
+  public void behave(Mood newMood) {
+    mood = newMood;
+  }
+
+  /** Every payment on a guest's bill: way in, hotel, reservation, amount, reference. */
+  public List<String> posted() {
+    return List.copyOf(posted);
+  }
+
+  /** The reference of every payment somebody tried to post, also the refused ones. */
+  public List<String> attempts() {
+    return List.copyOf(attempts);
+  }
+
+  private void answer(HttpExchange exchange, Handler handler) throws IOException {
+    try (exchange) {
+      if (mood == Mood.SLOW) {
+        Thread.sleep(SLOW_MS);
+      }
+      Answer answer =
+          mood == Mood.REFUSES ? new Answer(500, "") : handler.handle(exchange, body(exchange));
+      byte[] text = answer.text().getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(answer.status(), text.length == 0 ? -1 : text.length);
+      exchange.getResponseBody().write(text);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    } catch (Exception e) {
+      throw new IOException("The fake Opera cannot read this payment", e);
+    }
+  }
+
+  private static byte[] body(HttpExchange exchange) throws IOException {
+    return exchange.getRequestBody().readAllBytes();
+  }
+
+  private Answer ohip(HttpExchange exchange, byte[] body) {
+    String[] path = exchange.getRequestURI().getPath().split("/");
+    JsonNode criteria = json.readTree(body).path("criteria");
+    JsonNode amount = criteria.path("postingAmount");
+    String payment =
+        "OHIP %s %s %s %s"
+            .formatted(
+                path[4],
+                path[6],
+                amount.path("amount").decimalValue().setScale(2),
+                amount.path("currencyCode").asString());
+    return new Answer(post(payment, criteria.path("postingReference").asString()) ? 201 : 409, "");
+  }
+
+  private Answer ows(HttpExchange exchange, byte[] body) throws Exception {
+    if (!exchange.getRequestHeaders().getFirst("SOAPAction").endsWith("#MakePayment\"")) {
+      return new Answer(500, "");
+    }
+    DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultNSInstance();
+    Document message = factory.newDocumentBuilder().parse(new ByteArrayInputStream(body));
+    String payment =
+        "OWS %s %s %s"
+            .formatted(
+                element(message, "HotelReference").getAttribute("hotelCode"),
+                element(message, "UniqueID").getTextContent(),
+                element(message, "Posting").getAttribute("Charge"));
+    String result =
+        post(payment, element(message, "Reference").getTextContent())
+            ? "<Result resultStatusFlag=\"SUCCESS\"/>"
+            : "<Result resultStatusFlag=\"FAIL\"><Text>DUPLICATE_REFERENCE</Text></Result>";
+    return new Answer(200, OWS_ANSWER.formatted(result));
+  }
+
+  private static Element element(Document message, String name) {
+    return (Element) message.getElementsByTagNameNS("*", name).item(0);
+  }
+
+  private boolean post(String payment, String reference) {
+    attempts.add(reference);
+    if (!references.add(reference)) {
+      return false;
+    }
+    posted.add(payment + " " + reference);
+    return true;
+  }
+
+  private record Answer(int status, String text) {}
+
+  private interface Handler {
+    Answer handle(HttpExchange exchange, byte[] body) throws Exception;
+  }
+}

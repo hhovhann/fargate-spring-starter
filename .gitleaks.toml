@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# Not an exception: these are public on purpose. They open only the demo on one's own machine.
+[[allowlists]]
+description = "The keys of the demo"
+regexTarget = "match"
+regexes = ['''X-Api-Key: demo-key-(opera|payments|support|nobody)\b''']

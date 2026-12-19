@@ -1,4 +1,5 @@
-# Local run: docker compose up -d  &&  OUTBOUND_URL=http://localhost:8089/partner/ack mvn spring-boot:run
+# The whole demo on one machine: docker compose up --build
+# Only this machine can reach it: the demo keys are in the README for everybody to read.
 services:
   mysql:
     image: mysql:8.4
@@ -7,9 +8,44 @@ services:
       MYSQL_USER: starter
       MYSQL_PASSWORD: starter
       MYSQL_ROOT_PASSWORD: root
-    ports: ["3306:3306"]
-  partner-stub:
-    image: wiremock/wiremock:3.9.1
-    ports: ["8089:8080"]
-    volumes:
-      - ./stubs:/home/wiremock
+    ports: ["127.0.0.1:3306:3306"]
+    healthcheck:
+      # Over the network on purpose: MySQL answers locally before it is really ready.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ustarter", "-pstarter"]
+      interval: 2s
+      retries: 60
+  fake-opera:
+    image: starter-fake-opera
+    build: { context: ., target: fake-opera }
+    environment:
+      PAUSE_MS: "${PAUSE_MS:-5000}"
+  app:
+    image: "${APP_IMAGE:-starter-app}"
+    build: { context: ., target: app }
+    environment:
+      DB_HOST: mysql
+      OHIP_URL: ws://fake-opera:8090
+      OHIP_CHAIN: DEMO
+      OHIP_PAYMENTS_URL: http://fake-opera:8091
+      OWS_PAYMENTS_URL: http://fake-opera:8091/ows
+      # Only because the fake Opera runs on this machine.
+      OPERA_ALLOW_UNENCRYPTED: "true"
+      # Swagger, for the demo only: http://localhost:8080/swagger-ui.html
+      API_PAGE: "true"
+      # The app gets only the SHA-256 of each key. The keys themselves are in the README.
+      SPRING_APPLICATION_JSON: |
+        {"app": {
+          "hotels": {"DEMO1": "CLOUD", "DEMO2": "ONPREM"},
+          "callers": {
+            "opera": {
+              "fingerprint": "eaa011ff9673dc054c1176bc4a05e6e32598a068aadfa10feaaf65b9bf382d2e",
+              "permissions": ["bookings:write"]},
+            "payments": {
+              "fingerprint": "59ca1868cfc1dd9e0f0177ae9066e7cec66a880f7aba63d6ededff6f1c755f95",
+              "permissions": ["payments:write"]},
+            "support": {
+              "fingerprint": "78a26bc81cff0a12be15004d4a718647b9b5d24aaf9c93d51dc8080416cce880",
+              "permissions": ["messages:read"]}}}}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }

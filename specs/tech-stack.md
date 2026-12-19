@@ -4,11 +4,11 @@
 |---|---|---|
 | Language, framework | Java 25, Spring Boot 4 | Current versions, and already working here |
 | Database | MySQL 8.4 with Flyway | Runs the same on a laptop, AWS and OCI |
-| Opera | Simulated: WireMock and one small fake event stream | No Oracle access needed |
+| Opera | Simulated by a small program of our own, following Oracle's public field names | No Oracle access needed |
 | Run | Docker Compose | One command |
 | Tests | JUnit, Testcontainers with real MySQL | Tests the real thing, not a copy |
 | API page | Swagger UI | Replaces a separate screen |
-| Checks | See [pipeline](backlog/pipeline.md) | All free |
+| Checks | See [pipeline](phase-5-pipeline/requirements.md) | All free |
 | Pipeline | One script, called by GitHub Actions in a public repository | Free, easy to record, and the same checks on a laptop. AWS CodeBuild could call the same script |
 | Infrastructure | Terraform: AWS first, OCI later | Written and checked, not created |
 

@@ -1,0 +1,35 @@
+# Nobody listens on port 1: the app has to start and stay healthy without any Opera.
+# Tests share one database, so by default nothing runs by itself: no common chain, no worker.
+app:
+  callers:
+    opera:
+      fingerprint: 835c540b7aa7dd3251d79474d94c7b35b4a20b7ef212b284a86b2d2ed80aad77
+      permissions: ["bookings:write"]
+    payments:
+      fingerprint: 82497afa97f40c6028c1fccf0ea76593d732079c1348931fbebd67e1919b0d81
+      permissions: ["payments:write"]
+    support:
+      fingerprint: 5bd280ff24bb1d0c55169446f1e3b0d846cd533d7a8107e92fa84096d260b12f
+      permissions: ["messages:read"]
+  hotels:
+    DEMO1: CLOUD
+    DEMO2: ONPREM
+  onprem:
+    max-message-size: 2KB
+  ohip:
+    url: ws://localhost:1
+    chain: NONE
+    allow-unencrypted: true
+    connect-timeout: 2s
+    reconnect-pause: 200ms
+    lock-duration: 3s
+  payments:
+    max-attempts: 3
+    first-pause: 50ms
+    claim-for: 10s
+    poll-pause: 1h
+  payments-out:
+    cloud-url: http://localhost:1
+    onprem-url: http://localhost:1/ows
+    allow-unencrypted: true
+    timeout: 2s

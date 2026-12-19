@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: fargate-spring-starter
+  jackson:
+    deserialization:
+      # An unknown field could hold card data, so it is refused and not ignored.
+      fail-on-unknown-properties: true
+  web:
+    error:
+      # The address comes from the caller, and we do not repeat what was sent.
+      include-path: never
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:starter}
+    username: ${DB_USER:starter}
+    password: ${DB_PASSWORD:starter}
+    hikari:
+      # Opera waits for our answer, so we say soon that the database is away.
+      connection-timeout: 5000
+
+app:
+  # No default for app.callers: the app does not start without knowing who may call it.
+  api-page: ${API_PAGE:false}
+  onprem:
+    max-message-size: 256KB
+  ohip:
+    # No defaults: the app does not start without knowing which Opera Cloud and chain it listens to.
+    url: ${OHIP_URL}
+    chain: ${OHIP_CHAIN}
+    allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
+    connect-timeout: 10s
+    reconnect-pause: 5s
+    max-message-size: 256KB
+    lock-duration: 30s
+  payments:
+    max-attempts: 8
+    first-pause: 5s
+    claim-for: 30s
+    poll-pause: 1s
+  payments-out:
+    cloud-url: ${OHIP_PAYMENTS_URL}
+    onprem-url: ${OWS_PAYMENTS_URL}
+    allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
+    timeout: 5s
+
+springdoc:
+  api-docs:
+    enabled: ${app.api-page}
+  swagger-ui:
+    enabled: ${app.api-page}
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
