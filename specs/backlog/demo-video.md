@@ -34,6 +34,11 @@
 - **Honest about the limits:** no paid AWS service is used. What would run there is shown and explained, not created.
 - **The voice** is Kokoro, `af_heart` at normal speed, as in an earlier project of the owner. It runs on the laptop and is free.
 
+## Live or explained
+
+- **Live:** the roadmap and one spec, the green and the red pull request, the app, the crash, the monitoring page, the load test.
+- **Explained with drawings:** every part on AWS, what it is for, what it costs and how it grows.
+
 ## An interactive demo as well
 
 - On the laptop everything is live: Swagger, the dashboard, and the script that crashes the app.
@@ -46,7 +51,7 @@ The owner sees and approves the whole plan first: every sentence that is spoken,
 
 ## To check against the real Opera
 
-- The fake Opera sends its events to every listener. The real one sends only those of the hotel chain asked for.
+Done: [what we know about the real Opera](opera-facts.md).
 
 ## To decide
 

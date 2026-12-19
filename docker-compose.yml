@@ -45,7 +45,36 @@ services:
               "permissions": ["payments:write"]},
             "support": {
               "fingerprint": "78a26bc81cff0a12be15004d4a718647b9b5d24aaf9c93d51dc8080416cce880",
-              "permissions": ["messages:read"]}}}}
+              "permissions": ["messages:read"]},
+            "monitoring": {
+              "fingerprint": "a8e51c62d5451928ee20fd67045bd992b7d3b694d4647314c9d0dfb5ae5ca9f5",
+              "permissions": ["metrics:read"]}}}}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       mysql: { condition: service_healthy }
+
+  # Only with: docker compose --profile monitoring up --build
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    profiles: [monitoring]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alarms.yml:/etc/prometheus/alarms.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    profiles: [monitoring]
+    environment:
+      # No login, and nobody can change the page: only this machine can open it.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/pages/flow.json
+    volumes:
+      - ./monitoring/grafana-data.yml:/etc/grafana/provisioning/datasources/data.yml:ro
+      - ./monitoring/grafana-pages.yml:/etc/grafana/provisioning/dashboards/pages.yml:ro
+      - ./monitoring/page.json:/etc/grafana/pages/flow.json:ro
+    ports: ["127.0.0.1:3000:3000"]

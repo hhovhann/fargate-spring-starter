@@ -11,6 +11,9 @@ app:
     support:
       fingerprint: 5bd280ff24bb1d0c55169446f1e3b0d846cd533d7a8107e92fa84096d260b12f
       permissions: ["messages:read"]
+    monitoring:
+      fingerprint: 70511e101feff23077eaea425788e6a47a7efc5f13d89bbf18a3d79c9e1507d7
+      permissions: ["metrics:read"]
   hotels:
     DEMO1: CLOUD
     DEMO2: ONPREM

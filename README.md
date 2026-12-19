@@ -62,6 +62,7 @@ refused and written to the audit log (`AUDIT` on the console).
 | `demo-key-opera` | send bookings |
 | `demo-key-payments` | send payments |
 | `demo-key-support` | read the saved messages |
+| `demo-key-monitoring` | read the numbers for the monitoring |
 
 The app knows only the SHA-256 of a key. To make a real one:
 
@@ -71,6 +72,22 @@ printf %s "$KEY" | openssl dgst -sha256 -r   # for our settings: app.callers.<na
 ```
 
 Stop it with `docker compose down -v`.
+
+**Monitoring:** one page shows whether bookings and payments flow. It starts together with the demo:
+
+```bash
+docker compose --profile monitoring up --build
+```
+
+Open <http://localhost:3000>. Then stop Opera Cloud in a second terminal, watch the page turn red, and start it again:
+
+```bash
+docker compose stop fake-opera
+docker compose start fake-opera
+```
+
+`scripts/outage.sh` does the same by itself and checks that the alarms ring and stop.
+Stop everything with `docker compose --profile monitoring down -v`.
 
 **The crash, before and after:** `scripts/crash.sh` kills the app while Opera keeps sending, starts it
 again and counts the missing bookings. It does this with the version before the fix (git tag
@@ -94,18 +111,19 @@ scripts/check.sh security     # only one
 | `build` | format, size or structure rules are broken |
 | `tests` | a test fails, also one on a real MySQL |
 | `security` | there is a known kind of hole, a key in the code, an old library with a known problem, or an unsafe workflow |
-| `infrastructure` | Terraform is invalid or unsafe |
+| `infrastructure` | Terraform is invalid or unsafe, or an alarm does not ring when it should |
 | `image` | the Docker image has a serious problem that can be fixed |
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twelve.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all thirteen.
 
 | Folder | What is in it |
 |---|---|
 | `specs/` | What we build and why. Start here |
 | `app/` | The service: `core`, `application` and one adapter for each outside system |
 | `fake-opera/` | The stand-in for both Operas |
+| `monitoring/` | The alarms with their tests, and the page |
 | `infra/` | Terraform for AWS |
 
 > Sections 2 to 4 explain the steps on AWS. They cost money and are not part of the demo.

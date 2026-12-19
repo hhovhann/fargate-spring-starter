@@ -12,6 +12,7 @@ GITLEAKS=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a6
 OSV=ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e
 ZIZMOR=ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
 TERRAFORM=hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f
+PROMETHEUS=$(sed -n 's/^ *image: \(prom\/prometheus:.*\)$/\1/p' docker-compose.yml)
 TRIVY=aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 
 ALL="build tests security infrastructure image e2e"
@@ -78,7 +79,9 @@ libraries() {
 }
 workflows() { tool "$ZIZMOR" -- --offline --no-progress .github/workflows; }
 
-infrastructure() { together terraform unsafe; }
+infrastructure() { together terraform unsafe alarms; }
+# Does every alarm ring when it should, and only then?
+alarms() { tool "$PROMETHEUS" --entrypoint promtool -- test rules monitoring/alarms-test.yml; }
 terraform() {
   tool "$TERRAFORM" -- -chdir=infra fmt -check -diff &&
     tool "$TERRAFORM" -v starter-terraform:/plugins -e TF_PLUGIN_CACHE_DIR=/plugins --entrypoint sh -- \

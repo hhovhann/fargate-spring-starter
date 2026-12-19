@@ -24,6 +24,12 @@
 - **I-7** `terraform destroy` removes everything that costs money. A check afterwards proves it.
 - **I-8** Fake Operas run next to the app and are not reachable from the internet.
 
+## Load, shown on the laptop
+
+- One script sends many payments at once to two copies of the app, and counts: none lost, none doubled, and how many a second.
+- It proves that the design works with several copies. It says nothing about the speed on AWS, and the demo says that.
+- For AWS we explain how it grows from 2 to 4 copies, and what does not grow with it: one listener and one database.
+
 ## Cost (December 2026, before tax)
 
 | | Per hour | 4-hour session | Left on for a month |

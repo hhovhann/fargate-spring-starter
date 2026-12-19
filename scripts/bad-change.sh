@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 project=$PWD
 code=app/src/main/java/am/hhovhann/adapters
 DEMO="sql-injection key open-endpoint"
-MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting old-exception broken-tool"
+MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm old-exception broken-tool"
 failed=0
 work=$(mktemp -d)
 trap 'rm -rf "$work" 2>/dev/null || true' EXIT
@@ -89,6 +89,9 @@ change() {
       # Every test passes: only the real image with the real settings shows it.
       what="sends payments for Opera 5.6 to a wrong address" check="image e2e" proof='FAIL  and posted through OWS'
       replace docker-compose.yml 'fake-opera:8091/ows' 'fake-opera:8091/wrong' ;;
+    silent-alarm)
+      what="writes an alarm that can never ring" check=infrastructure proof='alertname: NotConnectedToOperaCloud'
+      replace monitoring/alarms.yml 'max(opera_cloud_connected) == 0' 'max(opera_cloud_connected) < 0' ;;
     old-exception)
       what="keeps an exception after its end date" check=infrastructure proof=AWS-0054
       perl -pi -e 's/expired_at: \S+/expired_at: 2026-01-31/' .trivyignore.yaml ;;

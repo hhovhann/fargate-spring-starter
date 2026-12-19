@@ -1,5 +1,7 @@
 package am.hhovhann.adapters.security;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -11,7 +13,10 @@ class AuditLog {
   // Its own name, so these lines can be kept apart and longer than the others.
   private static final Logger audit = LoggerFactory.getLogger("audit");
 
-  AuditLog(SecurityProperties properties) {
+  private final Counter refused;
+
+  AuditLog(SecurityProperties properties, MeterRegistry numbers) {
+    this.refused = numbers.counter("calls.refused");
     if (!audit.isInfoEnabled()) {
       throw new IllegalStateException("The audit log must not be switched off");
     }
@@ -27,6 +32,7 @@ class AuditLog {
   }
 
   void refused(String caller, String endpoint, String reason) {
+    refused.increment();
     audit.warn("AUDIT refused caller={} endpoint={} reason={}", caller, endpoint, reason);
   }
 }

@@ -19,6 +19,7 @@ public abstract class IntegrationTest {
   protected static final String OPERA = "test-key-opera";
   protected static final String PAYMENTS = "test-key-payments";
   protected static final String SUPPORT = "test-key-support";
+  protected static final String MONITORING = "test-key-monitoring";
 
   @ServiceConnection static final MySQLContainer mysql = new MySQLContainer("mysql:8.4");
 

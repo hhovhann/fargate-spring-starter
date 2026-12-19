@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import am.hhovhann.IntegrationTest;
 import am.hhovhann.fakeopera.FakeEvent;
 import am.hhovhann.fakeopera.FakeOperaCloud;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ class OhipBookingPrintTest extends IntegrationTest {
   private static FakeOperaCloud opera;
 
   @Autowired private OhipListener listener;
+  @Autowired private MeterRegistry numbers;
 
   @DynamicPropertySource
   static void useTheFake(DynamicPropertyRegistry settings) throws InterruptedException {
@@ -63,6 +65,21 @@ class OhipBookingPrintTest extends IntegrationTest {
     assertThat(output)
         .containsOnlyOnce("reservation=R-2001")
         .containsOnlyOnce("reservation=R-2002");
+  }
+
+  @Test
+  void saysWhetherItIsConnected() {
+    await().untilAsserted(() -> assertThat(connected()).isEqualTo(1));
+
+    listener.stop();
+    assertThat(connected()).isZero();
+
+    listener.start();
+    await().untilAsserted(() -> assertThat(connected()).isEqualTo(1));
+  }
+
+  private double connected() {
+    return numbers.get("opera.cloud.connected").gauge().value();
   }
 
   private static void awaitLine(CapturedOutput output, String reservation) {
