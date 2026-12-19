@@ -1,6 +1,9 @@
 package am.hhovhann.adapters.onprem;
 
 import am.hhovhann.application.BookingIntake;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import java.io.IOException;
 import java.io.InputStream;
 import org.springframework.http.HttpStatus;
@@ -28,6 +31,7 @@ class OnPremBookingController {
   @PostMapping(
       path = "/opera/onprem/bookings",
       consumes = {MediaType.APPLICATION_XML_VALUE, MediaType.TEXT_XML_VALUE})
+  @RequestBody(content = @Content(schema = @Schema(implementation = OxiMessage.class)))
   void receive(InputStream body) throws IOException {
     // One byte more than allowed is enough to know that the message is too large.
     byte[] xml = body.readNBytes(maxBytes + 1);

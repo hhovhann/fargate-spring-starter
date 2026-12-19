@@ -5,6 +5,10 @@ spring:
     deserialization:
       # An unknown field could hold card data, so it is refused and not ignored.
       fail-on-unknown-properties: true
+  web:
+    error:
+      # The address comes from the caller, and we do not repeat what was sent.
+      include-path: never
   threads:
     virtual:
       enabled: true
@@ -17,6 +21,8 @@ spring:
       connection-timeout: 5000
 
 app:
+  # No default for app.callers: the app does not start without knowing who may call it.
+  api-page: ${API_PAGE:false}
   onprem:
     max-message-size: 256KB
   ohip:
@@ -38,6 +44,12 @@ app:
     onprem-url: ${OWS_PAYMENTS_URL}
     allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
     timeout: 5s
+
+springdoc:
+  api-docs:
+    enabled: ${app.api-page}
+  swagger-ui:
+    enabled: ${app.api-page}
 
 server:
   shutdown: graceful

@@ -15,6 +15,11 @@ import org.testcontainers.mysql.MySQLContainer;
 @ActiveProfiles("test")
 public abstract class IntegrationTest {
 
+  // The app knows only the fingerprints of these keys, see application-test.yml.
+  protected static final String OPERA = "test-key-opera";
+  protected static final String PAYMENTS = "test-key-payments";
+  protected static final String SUPPORT = "test-key-support";
+
   @ServiceConnection static final MySQLContainer mysql = new MySQLContainer("mysql:8.4");
 
   static {
@@ -26,8 +31,17 @@ public abstract class IntegrationTest {
   @Value("${local.server.port}")
   private int port;
 
+  protected String address(String path) {
+    return "http://localhost:" + port + path;
+  }
+
+  /** Calls the app without a key. */
   protected RestClient http() {
-    return RestClient.create("http://localhost:" + port);
+    return RestClient.create(address(""));
+  }
+
+  protected RestClient http(String key) {
+    return http().mutate().defaultHeader("X-Api-Key", key).build();
   }
 
   /** Looks into every text column of every table of the app. */

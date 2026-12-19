@@ -30,7 +30,7 @@ class PaymentWorkerTest extends IntegrationTest {
   void sendsAPaymentWithoutBeingAsked() {
     String transactionId = UUID.randomUUID().toString();
 
-    assertThat(send(http(), payment(transactionId, "DEMO1", "")).status()).isEqualTo(202);
+    assertThat(send(http(PAYMENTS), payment(transactionId, "DEMO1", "")).status()).isEqualTo(202);
 
     await().until(() -> opera.attempts().contains(transactionId));
   }

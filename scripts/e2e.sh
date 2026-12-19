@@ -26,10 +26,15 @@ wait_until() { # what, seconds, command...
 }
 printed() { console | grep -qF -- "$1"; }
 times() { console | grep -cF -- "$1" || true; }
+expect() { # what, expected status, curl arguments...
+  local what=$1 status=$2 got; shift 2
+  got=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' "$@" || true)
+  if [ "$got" = "$status" ]; then ok "$what ($got)"; else bad "$what: expected $status, got $got"; fi
+}
 post() { # what, expected status, path, content type, body
-  local got
-  got=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' -H "Content-Type: $4" --data-binary "$5" "$APP$3" || true)
-  if [ "$got" = "$2" ]; then ok "$1 ($got)"; else bad "$1: expected $2, got $got"; fi
+  local key=demo-key-payments
+  if [ "$3" = /opera/onprem/bookings ]; then key=demo-key-opera; fi
+  expect "$1" "$2" -H "X-Api-Key: $key" -H "Content-Type: $4" --data-binary "$5" "$APP$3"
 }
 
 if [ "${1:-}" != "--no-build" ]; then docker compose build -q; fi
@@ -55,11 +60,20 @@ post "a payment with a card number is refused" 400 /api/payments application/jso
   '{"transactionId":"T-3","hotel":"DEMO1","reservation":"R-1","amount":1,"currency":"EUR","cardNumber":"4111111111111111"}'
 
 echo "Overview"
-if curl -fsS -m 10 "$APP/api/messages" | grep -q '"T-1".*"POSTED"\|"POSTED".*"T-1"'; then ok "the saved payment is shown as posted"; else bad "the saved payment is not shown"; fi
+if curl -fsS -m 10 -H "X-Api-Key: demo-key-support" "$APP/api/messages" | grep -q '"T-1".*"POSTED"\|"POSTED".*"T-1"'; then ok "the saved payment is shown as posted"; else bad "the saved payment is not shown"; fi
+
+echo "Keys"
+expect "a payment without a key is refused" 401 -H "Content-Type: application/json" \
+  --data-binary @samples/payment-cloud.json "$APP/api/payments"
+expect "a wrong key is refused" 401 -H "X-Api-Key: demo-key-nobody" "$APP/api/messages"
+expect "the payment key cannot read the messages" 403 -H "X-Api-Key: demo-key-payments" "$APP/api/messages"
+wait_until "and that is in the audit log" 5 printed \
+  "AUDIT refused caller=payments endpoint=GET /api/messages reason=no permission"
+expect "the API page opens without a key" 200 -L "$APP/swagger-ui.html"
 
 echo "Private data"
-if [ "$(times 'Sample Guest')" = 0 ] && [ "$(times '4111111111111111')" = 0 ]; then
-  ok "no guest name or card number on the console"
+if [ "$(times 'Sample Guest')" = 0 ] && [ "$(times '4111111111111111')" = 0 ] && [ "$(times 'demo-key')" = 0 ]; then
+  ok "no guest name, card number or key on the console"
 else
   bad "private data on the console"
 fi

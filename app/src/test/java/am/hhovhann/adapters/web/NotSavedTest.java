@@ -53,7 +53,7 @@ class NotSavedTest extends IntegrationTest {
             + "<Reference>R</Reference></ReservationEvent></Envelope>";
 
     int status =
-        http()
+        http(OPERA)
             .post()
             .uri("/opera/onprem/bookings")
             .contentType(MediaType.TEXT_XML)
@@ -66,7 +66,7 @@ class NotSavedTest extends IntegrationTest {
 
   @Test
   void asksThePaymentSystemToSendThePaymentAgain(CapturedOutput output) {
-    var answer = send(http(), payment("T-1", "DEMO1", ""));
+    var answer = send(http(PAYMENTS), payment("T-1", "DEMO1", ""));
 
     assertThat(answer.status()).isEqualTo(503);
     assertThat(answer.body()).doesNotContain(PRIVATE);

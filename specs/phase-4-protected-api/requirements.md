@@ -17,6 +17,8 @@
 - **R4** The app knows only a fingerprint of each key (SHA-256). Someone who reads its settings cannot call it.
 - **R5** The app does not start without keys, or with a fingerprint that cannot be one.
 - **R6** Every refused call is written to the audit log: which caller if known, which endpoint, why. Never the key.
+  So is every accepted call that changes something, and at the start who may call what. The app does not start
+  with the audit log switched off.
 
 ## Swagger
 

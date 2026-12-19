@@ -9,6 +9,7 @@
 | Use a fingerprint as the key | R4 | Reading the settings is enough to get in |
 | Start without keys, with a short fingerprint, without permissions | R5 | The app runs unprotected by mistake |
 | Read the audit log after each refusal | R6 | An attack leaves no trace, or the key is in the log |
+| Read it after an accepted payment, and start with it switched off | R6 | Nobody can say who sent a payment |
 | Open the page, then call from it without a key | R7 | The page is closed, or the calls are open |
 | Start with the normal settings and open the page | R8 | The API description is public in production |
 | Cause an error on purpose | R9 | Details of the inside are shown |

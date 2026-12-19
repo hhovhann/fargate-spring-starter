@@ -24,9 +24,9 @@ class WithoutOperaTest extends IntegrationTest {
   void takesAPaymentAndKeepsIt(String hotel) {
     String transactionId = UUID.randomUUID().toString();
 
-    assertThat(send(http(), payment(transactionId, hotel, "")).status()).isEqualTo(202);
+    assertThat(send(http(PAYMENTS), payment(transactionId, hotel, "")).status()).isEqualTo(202);
 
-    String messages = http().get().uri("/api/messages").retrieve().body(String.class);
+    String messages = http(SUPPORT).get().uri("/api/messages").retrieve().body(String.class);
     assertThat(messages).contains(transactionId, "PENDING");
   }
 }

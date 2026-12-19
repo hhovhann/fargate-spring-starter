@@ -62,7 +62,7 @@ class PaymentApiTest extends IntegrationTest {
   @ParameterizedTest(name = "[{index}] {0} uses {1}")
   @CsvSource({"DEMO1, OHIP, OHIP DEMO1 R-1001 120.00 EUR", "DEMO2, OWS, OWS DEMO2 R-1001 120.00"})
   void goesToTheOperaOfTheHotel(String hotel, String through, String bill, CapturedOutput output) {
-    assertThat(send(http(), payment(transactionId, hotel, "")))
+    assertThat(send(http(PAYMENTS), payment(transactionId, hotel, "")))
         .isEqualTo(new Answer(202, "{\"transactionId\":\"" + transactionId + "\"}"));
     forwarding.sendDue();
 
@@ -77,9 +77,9 @@ class PaymentApiTest extends IntegrationTest {
   void theSamePaymentAtTheSameMomentIsSentOnce(CapturedOutput output) throws Exception {
     String json = payment(transactionId, "DEMO1", "");
 
-    assertThat(Together.run(8, () -> send(http(), json).status())).containsOnly(202);
+    assertThat(Together.run(8, () -> send(http(PAYMENTS), json).status())).containsOnly(202);
     forwarding.sendDue();
-    assertThat(send(http(), json).status()).isEqualTo(202);
+    assertThat(send(http(PAYMENTS), json).status()).isEqualTo(202);
     forwarding.sendDue();
 
     assertThat(attempts()).isEqualTo(1);
@@ -90,9 +90,9 @@ class PaymentApiTest extends IntegrationTest {
   @CsvSource({"120.00, 120.01", "EUR, USD", "R-1001, R-1002", "DEMO1, DEMO2"})
   void refusesAnotherPaymentWithTheSameId(String old, String changed) {
     String json = payment(transactionId, "DEMO1", "");
-    send(http(), json);
+    send(http(PAYMENTS), json);
 
-    assertThat(send(http(), json.replace(old, changed)).status()).isEqualTo(409);
+    assertThat(send(http(PAYMENTS), json.replace(old, changed)).status()).isEqualTo(409);
 
     forwarding.sendDue();
     assertThat(posted()).containsExactly("OHIP DEMO1 R-1001 120.00 EUR " + transactionId);
@@ -101,7 +101,7 @@ class PaymentApiTest extends IntegrationTest {
   @ParameterizedTest(name = "[{index}] {0} when Opera is {1}")
   @CsvSource({"DEMO1, REFUSES", "DEMO1, SLOW", "DEMO2, REFUSES", "DEMO2, SLOW"})
   void triesAgainUntilOperaTakesIt(String hotel, Mood mood, CapturedOutput output) {
-    send(http(), payment(transactionId, hotel, ""));
+    send(http(PAYMENTS), payment(transactionId, hotel, ""));
     opera.behave(mood);
     forwarding.sendDue();
     assertThat(output).contains("result=FAILED attempt=1");
@@ -115,7 +115,7 @@ class PaymentApiTest extends IntegrationTest {
 
   @Test
   void givesUpAfterTheConfiguredAttemptsAndStaysVisible(CapturedOutput output) {
-    send(http(), payment(transactionId, "DEMO1", ""));
+    send(http(PAYMENTS), payment(transactionId, "DEMO1", ""));
     opera.behave(Mood.REFUSES);
     sendUntilStateIs("FAILED");
     opera.behave(Mood.NORMAL);
@@ -123,13 +123,13 @@ class PaymentApiTest extends IntegrationTest {
 
     assertThat(posted()).isEmpty();
     assertThat(output).contains("attempt=3", "payment given up").doesNotContain("attempt=4");
-    String messages = http().get().uri("/api/messages").retrieve().body(String.class);
+    String messages = http(SUPPORT).get().uri("/api/messages").retrieve().body(String.class);
     assertThat(messages).contains(transactionId, "FAILED");
   }
 
   @Test
   void isSentAgainWhenACopyDiedWhileSending() {
-    send(http(), payment(transactionId, "DEMO1", ""));
+    send(http(PAYMENTS), payment(transactionId, "DEMO1", ""));
     store.claimDue(Duration.ofMillis(100)); // This copy never reports a result.
 
     sendUntilStateIs("POSTED");
@@ -140,7 +140,7 @@ class PaymentApiTest extends IntegrationTest {
   @ParameterizedTest(name = "[{index}] {0}")
   @ValueSource(strings = {"DEMO1", "DEMO2"})
   void isOnTheBillOnceWhenACopyDiedAfterOperaTookIt(String hotel, CapturedOutput output) {
-    send(http(), payment(transactionId, hotel, ""));
+    send(http(PAYMENTS), payment(transactionId, hotel, ""));
     forwarding.sendDue();
     jdbc.sql(
             "update payment set state = 'PENDING', next_attempt_at = now(6) where transaction_id = ?")
@@ -157,7 +157,7 @@ class PaymentApiTest extends IntegrationTest {
   @Test
   void twoCopiesNeverSendTheSamePayment() throws Exception {
     for (int i = 0; i < 20; i++) {
-      send(http(), payment(transactionId + "-" + i, "DEMO1", ""));
+      send(http(PAYMENTS), payment(transactionId + "-" + i, "DEMO1", ""));
     }
 
     Together.run(
@@ -184,7 +184,7 @@ class PaymentApiTest extends IntegrationTest {
   @ParameterizedTest(name = "[{index}] {0}")
   @MethodSource("cardData")
   void refusesCardDataAndNeverRepeatsIt(String field, CapturedOutput output) {
-    Answer answer = send(http(), payment(transactionId, "DEMO1", field));
+    Answer answer = send(http(PAYMENTS), payment(transactionId, "DEMO1", field));
 
     assertThat(answer.status()).isEqualTo(400);
     assertThat(answer.body()).contains("is not accepted").doesNotContain(CARD);
@@ -212,7 +212,7 @@ class PaymentApiTest extends IntegrationTest {
   @ParameterizedTest(name = "[{index}] {0}")
   @MethodSource("badPayments")
   void refusesABadPaymentBeforeAnythingIsSent(String json, CapturedOutput output) {
-    assertThat(send(http(), json).status()).isEqualTo(400);
+    assertThat(send(http(PAYMENTS), json).status()).isEqualTo(400);
 
     assertThat(output).doesNotContain("IN   PAY", "OUT  ");
   }

@@ -1,5 +1,5 @@
 # The whole demo on one machine: docker compose up --build
-# Only this machine can reach it: the API has no login yet.
+# Only this machine can reach it: the demo keys are in the README for everybody to read.
 services:
   mysql:
     image: mysql:8.4
@@ -30,7 +30,22 @@ services:
       OWS_PAYMENTS_URL: http://fake-opera:8091/ows
       # Only because the fake Opera runs on this machine.
       OPERA_ALLOW_UNENCRYPTED: "true"
-      SPRING_APPLICATION_JSON: '{"app": {"hotels": {"DEMO1": "CLOUD", "DEMO2": "ONPREM"}}}'
+      # Swagger, for the demo only: http://localhost:8080/swagger-ui.html
+      API_PAGE: "true"
+      # The app gets only the SHA-256 of each key. The keys themselves are in the README.
+      SPRING_APPLICATION_JSON: |
+        {"app": {
+          "hotels": {"DEMO1": "CLOUD", "DEMO2": "ONPREM"},
+          "callers": {
+            "opera": {
+              "fingerprint": "eaa011ff9673dc054c1176bc4a05e6e32598a068aadfa10feaaf65b9bf382d2e",
+              "permissions": ["bookings:write"]},
+            "payments": {
+              "fingerprint": "59ca1868cfc1dd9e0f0177ae9066e7cec66a880f7aba63d6ededff6f1c755f95",
+              "permissions": ["payments:write"]},
+            "support": {
+              "fingerprint": "78a26bc81cff0a12be15004d4a718647b9b5d24aaf9c93d51dc8080416cce880",
+              "permissions": ["messages:read"]}}}}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       mysql: { condition: service_healthy }

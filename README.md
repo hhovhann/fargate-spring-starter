@@ -25,8 +25,8 @@ Bookings from the fake Opera Cloud appear on the console every few seconds. In a
 send one the way Opera 5.6 does:
 
 ```bash
-curl -i -H 'Content-Type: text/xml' --data-binary @samples/booking-onprem.xml \
-  http://localhost:8080/opera/onprem/bookings
+curl -i -H 'X-Api-Key: demo-key-opera' -H 'Content-Type: text/xml' \
+  --data-binary @samples/booking-onprem.xml http://localhost:8080/opera/onprem/bookings
 ```
 
 Then send a payment for a hotel on Opera Cloud and one for a hotel on Opera 5.6. Send one of them
@@ -34,8 +34,8 @@ twice: the guest's bill still gets it once.
 
 ```bash
 for f in payment-cloud payment-onprem payment-cloud; do
-  curl -i -H 'Content-Type: application/json' --data-binary @samples/$f.json \
-    http://localhost:8080/api/payments
+  curl -i -H 'X-Api-Key: demo-key-payments' -H 'Content-Type: application/json' \
+    --data-binary @samples/$f.json http://localhost:8080/api/payments
 done
 ```
 
@@ -46,7 +46,29 @@ IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR
 OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED attempt=1
 ```
 
-Everything is saved before it is confirmed. `curl http://localhost:8080/api/messages` shows it.
+Everything is saved before it is confirmed. This shows it:
+
+```bash
+curl -H 'X-Api-Key: demo-key-support' http://localhost:8080/api/messages
+```
+
+**In the browser:** open <http://localhost:8080/swagger-ui.html>, press **Authorize** and enter a key.
+
+**Who may do what:** each caller has its own key and only the permission it needs. Anything else is
+refused and written to the audit log (`AUDIT` on the console).
+
+| Key in the demo | Can |
+|---|---|
+| `demo-key-opera` | send bookings |
+| `demo-key-payments` | send payments |
+| `demo-key-support` | read the saved messages |
+
+The app knows only the SHA-256 of a key. To make a real one:
+
+```bash
+KEY=$(openssl rand -hex 32)                  # for the caller, through a secrets manager
+printf %s "$KEY" | openssl dgst -sha256 -r   # for our settings: app.callers.<name>.fingerprint
+```
 
 Stop it with `docker compose down -v`.
 

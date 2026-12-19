@@ -52,6 +52,17 @@ class RefusedRequests {
         HttpStatus.SERVICE_UNAVAILABLE, "Not saved, please send it again");
   }
 
+  /** Says where it broke, but not why: the reason could hold SQL or a part of the message. */
+  @ExceptionHandler
+  ProblemDetail unexpected(RuntimeException e) {
+    StackTraceElement[] steps = e.getStackTrace();
+    log.error(
+        "request failed cause={} at={}",
+        e.getClass().getSimpleName(),
+        steps.length == 0 ? "unknown" : steps[0]);
+    return ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+  }
+
   private static ProblemDetail refuse(String field, String detail) {
     log.warn("request refused field={}", field);
     return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);

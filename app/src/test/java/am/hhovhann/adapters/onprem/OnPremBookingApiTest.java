@@ -111,7 +111,7 @@ class OnPremBookingApiTest extends IntegrationTest {
   }
 
   private int send(String xml) {
-    return http()
+    return http(OPERA)
         .post()
         .uri("/opera/onprem/bookings")
         .contentType(MediaType.TEXT_XML)
