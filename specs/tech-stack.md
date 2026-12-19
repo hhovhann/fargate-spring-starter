@@ -8,7 +8,7 @@
 | Run | Docker Compose | One command |
 | Tests | JUnit, Testcontainers with real MySQL | Tests the real thing, not a copy |
 | API page | Swagger UI | Replaces a separate screen |
-| Checks | See [pipeline](backlog/pipeline.md) | All free |
+| Checks | See [pipeline](phase-5-pipeline/requirements.md) | All free |
 | Pipeline | One script, called by GitHub Actions in a public repository | Free, easy to record, and the same checks on a laptop. AWS CodeBuild could call the same script |
 | Infrastructure | Terraform: AWS first, OCI later | Written and checked, not created |
 
