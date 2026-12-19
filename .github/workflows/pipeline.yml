@@ -31,6 +31,11 @@ jobs:
         with:
           path: ~/maven
           key: maven-${{ matrix.checks }}-${{ hashFiles('**/pom.xml') }}
+      - if: matrix.checks == 'image e2e' # the image is built from the files that "build" has kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/maven
+          key: maven-build-${{ hashFiles('**/pom.xml') }}
       - run: |
           # shellcheck disable=SC2086 # "image e2e" is two names on purpose
           mkdir -p ~/maven && M2=~/maven scripts/check.sh $CHECKS
