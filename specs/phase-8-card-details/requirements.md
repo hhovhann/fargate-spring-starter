@@ -1,4 +1,4 @@
-# Phase 9: Card details - requirements
+# Phase 8: Card details - requirements
 
 **Goal:** the hotel sees on the bill with which kind of card a guest has paid, and can find the payment again at the bank.
 

@@ -1,6 +1,6 @@
 # Demo video
 
-> Backlog note: input for phase 8 of the [roadmap](../roadmap.md). Not agreed yet.
+> Backlog note: input for phase 9 of the [roadmap](../roadmap.md). Not agreed yet.
 
 **Goal:** a recorded video for a portfolio. Somebody who does not read code understands it.
 

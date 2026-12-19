@@ -1,4 +1,4 @@
-# Phase 9: Card details - plan
+# Phase 8: Card details - plan
 
 1. **Core:** what a card is for us, and that a number cannot be one.
 2. **Way in:** the payment call takes the card.

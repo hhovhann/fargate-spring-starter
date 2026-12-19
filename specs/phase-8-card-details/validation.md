@@ -1,4 +1,4 @@
-# Phase 9: Card details - validation
+# Phase 8: Card details - validation
 
 | Test | Requirement | Failure it catches |
 |---|---|---|
