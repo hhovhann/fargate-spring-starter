@@ -5,6 +5,10 @@ COPY pom.xml .
 COPY app app
 COPY fake-opera fake-opera
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
+# Who signs the databases of AWS in Frankfurt, in the form Java reads. Public, so the password protects nothing.
+RUN cd /tmp && awk '/BEGIN CERTIFICATE/{n++} n{print > ("ca" n ".pem")}' /src/app/database-ca.pem \
+    && for one in ca*.pem; do keytool -importcert -noprompt -alias "$one" -file "$one" \
+      -keystore /src/database-ca.p12 -storepass changeit; done
 
 # The base image gets the fixes of its system late, so we take them ourselves.
 # pebble starts services, and we have only one. Without it there is less to keep safe.
@@ -24,5 +28,6 @@ ENTRYPOINT ["java", "-cp", "lib/*", "am.hhovhann.fakeopera.FakeOperaDemo"]
 # The default: the app itself, without the fake.
 FROM runtime AS app
 COPY --from=build /src/app/target/app.jar app.jar
+COPY --from=build /src/database-ca.p12 database-ca.p12
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

@@ -13,7 +13,7 @@ specs, tests, security checks, a Docker image and infrastructure as code.
 Opera is simulated, and nothing has to run in a cloud. What comes next is in
 [specs/roadmap.md](specs/roadmap.md).
 
-## 1. Run the demo
+## Run the demo
 
 Needs only Docker.
 
@@ -79,7 +79,7 @@ Stop it with `docker compose down -v`.
 docker compose --profile monitoring up --build
 ```
 
-Open <http://localhost:3000>. Then stop Opera Cloud in a second terminal, watch the page turn red, and start it again:
+Open <http://localhost:3000/d/flow?kiosk>. Then stop Opera Cloud in a second terminal, watch the page turn red, and start it again:
 
 ```bash
 docker compose stop fake-opera
@@ -92,6 +92,9 @@ Stop everything with `docker compose --profile monitoring down -v`.
 **The crash, before and after:** `scripts/crash.sh` kills the app while Opera keeps sending, starts it
 again and counts the missing bookings. It does this with the version before the fix (git tag
 `before-crash-fix`), with this version, and with two copies where the second one takes over.
+
+**Many payments at once:** `scripts/load.sh` sends 2,000 payments to two copies of the app, every fifth one twice, and
+counts: none lost, none on a bill twice. It can run beside the demo.
 
 **Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.
 `scripts/e2e.sh` needs only Docker: it starts the real images, sends every sample and checks the console.
@@ -116,7 +119,7 @@ scripts/check.sh security     # only one
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all thirteen.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all seventeen.
 
 | Folder | What is in it |
 |---|---|
@@ -124,51 +127,11 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 | `app/` | The service: `core`, `application` and one adapter for each outside system |
 | `fake-opera/` | The stand-in for both Operas |
 | `monitoring/` | The alarms with their tests, and the page |
-| `infra/` | Terraform for AWS |
+| `load/` | The load test |
+| `infra/` | Terraform for AWS, never created |
+| `docs/` | What it would look like on AWS |
 
-> Sections 2 to 4 explain the steps on AWS. They cost money and are not part of the demo.
-> They still describe the first version of the app and are updated in phase 7.
+## AWS
 
-## 2. Deploy to AWS (30-40 min, first time)
-
-Needs Terraform, AWS CLI logged in (`aws sts get-caller-identity`).
-
-```bash
-cd infra
-# a) Registry first, so there is somewhere to push the first image
-terraform init
-terraform apply -target=aws_ecr_repository.app -var github_repo=YOUR_USER/fargate-spring-starter
-
-# b) First image by hand (on an M-series Mac, build for x86)
-REPO=$(terraform output -raw ecr_repository)
-aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%/*}
-docker build --platform linux/amd64 -t $REPO:v1 ..
-docker push $REPO:v1
-
-# c) Everything else (RDS takes ~10 min)
-terraform apply -var github_repo=YOUR_USER/fargate-spring-starter -var image_tag=v1
-curl $(terraform output -raw url)/api/hello
-```
-
-## 3. Connect GitHub (5 min)
-
-Push the repo (private is fine). In the repo settings, under Variables, add:
-`AWS_REGION` = `eu-central-1` and `AWS_DEPLOY_ROLE_ARN` = `terraform output -raw deploy_role_arn`.
-
-Every push to `main` and every pull request runs the checks. The release behind them is switched off. The comment in
-`.github/workflows/pipeline.yml` says how to switch it on: it then waits for an approval, releases the tested image,
-and AWS goes back to the old version by itself if the new one is unhealthy.
-
-## 4. Cost and clean-up
-
-Roughly $1.50-2 a day while running (ALB, small RDS, 2 small tasks, public IPs). No NAT gateway.
-**After recording:** `terraform destroy -var github_repo=YOUR_USER/fargate-spring-starter`.
-
-## Choices kept simple on purpose
-
-| Choice | Why | In production instead |
-|---|---|---|
-| Public subnets, tasks with public IP | No NAT gateway (~$35/month) | Private subnets + NAT or VPC endpoints |
-| HTTP on port 80 | No domain or certificate needed | HTTPS with ACM certificate, WAF |
-| Local Terraform state | One person, one demo | S3 state with locking |
-| Single RDS instance | Cheapest | Multi-AZ or Aurora |
+[docs/aws.md](docs/aws.md) explains with drawings what the app would need there, how a change gets there, how it grows,
+and what it costs. Nothing of it is created.

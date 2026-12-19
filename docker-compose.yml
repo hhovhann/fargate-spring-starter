@@ -24,6 +24,8 @@ services:
     build: { context: ., target: app }
     environment:
       DB_HOST: mysql
+      # Only because the database runs on this machine. On AWS its certificate is checked.
+      DB_TLS: PREFERRED
       OHIP_URL: ws://fake-opera:8090
       OHIP_CHAIN: DEMO
       OHIP_PAYMENTS_URL: http://fake-opera:8091

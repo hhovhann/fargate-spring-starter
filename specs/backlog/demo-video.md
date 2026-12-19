@@ -53,7 +53,7 @@ The owner sees and approves the whole plan first: every sentence that is spoken,
 
 Done: [what we know about the real Opera](opera-facts.md).
 
-## To decide
+## Decided
 
-- The owner mentioned "20 days". Until it is clear what that means, the video names no number.
-- What can be shown of AWS without paying, for example the checked Terraform plan or the free pages of the console.
+- AWS is shown with the drawings and the kept plan in [docs/aws.md](../../docs/aws.md). Everything stays free: no account,
+  no login, nothing created.

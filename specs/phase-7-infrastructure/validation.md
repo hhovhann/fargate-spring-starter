@@ -5,6 +5,7 @@
 | Test | Requirement | Failure it catches |
 |---|---|---|
 | Compare the settings the app needs with those in the Terraform | R1 | The app would not start on AWS |
+| Plan with a simulated AWS, and look at the result | R2, R3, R5, R6 | The plan does not do what the page says |
 | The check `infrastructure` with fewer exceptions | R2, R3 | Something is open that should be closed |
 | Connect to a database with an unknown certificate | R3 | Somebody could pretend to be the database |
 | Search the Terraform and the kept plan for passwords and account numbers | R4, R6 | A secret is public |

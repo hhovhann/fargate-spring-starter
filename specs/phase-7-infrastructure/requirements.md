@@ -1,7 +1,7 @@
 # Phase 7: Infrastructure to show - requirements
 
 **Goal:** somebody who has never used AWS understands what the app would need there, what it costs and how it grows.
-Nothing is created, and nothing is paid.
+Nothing is created, nothing is paid, and nobody logs in to AWS.
 
 ## The Terraform
 
@@ -10,7 +10,8 @@ Nothing is created, and nothing is paid.
 - **R3** The database is reachable only from the app, and the app checks the certificate of the database.
 - **R4** Passwords and the fingerprints of the keys come from the secret store, not from the code.
 - **R5** A release waits for an approval and goes back by itself when the new version is unhealthy.
-- **R6** `terraform plan` shows what would be created. Its result is kept as a text, without account numbers.
+- **R6** Terraform plans against a simulated AWS and shows what would be created. The result is kept as a text, and the
+  pipeline notices when it is out of date.
 
 ## Load
 
@@ -29,4 +30,4 @@ Nothing is created, and nothing is paid.
 ## Accepted for now
 
 - The cheap set-up stays: no NAT gateway, the smallest sizes. What a real system needs instead is explained.
-- Without creating it, we cannot prove that it works on AWS. The page says so.
+- A simulated AWS finds mistakes in our plan, but does not prove that the real one accepts it. The page says so.

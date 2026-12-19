@@ -1,5 +1,5 @@
-# Demo infrastructure, sized for a $100 credit: no NAT gateway, smallest RDS, 2-4 small tasks.
-# Run `terraform destroy` after recording. Local state is fine for a personal demo.
+# What the app would need on AWS, at the smallest size. Nothing of it is created: docs/aws.md explains it,
+# and tests/plan.tftest.hcl plans it with a simulated AWS, without a login.
 
 terraform {
   required_version = ">= 1.6"
@@ -24,6 +24,21 @@ variable "name" {
 variable "github_repo" {
   description = "owner/repo allowed to deploy, e.g. hhovhann/fargate-spring-starter"
   type        = string
+}
+
+variable "domain" {
+  description = "The address of the app, e.g. payments.example.com"
+  type        = string
+}
+
+variable "opera" {
+  description = "Where both Operas are, and the hotel chain we listen to"
+  type = object({
+    ohip_url          = string
+    ohip_chain        = string
+    ohip_payments_url = string
+    ows_payments_url  = string
+  })
 }
 
 variable "image_tag" {
@@ -84,6 +99,14 @@ resource "aws_security_group" "alb" {
   name   = "${var.name}-alb"
   vpc_id = aws_vpc.this.id
   ingress {
+    description = "HTTPS"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    description = "Only to send the caller on to HTTPS"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -134,6 +157,15 @@ resource "aws_db_subnet_group" "this" {
   subnet_ids = aws_subnet.public[*].id
 }
 
+resource "aws_db_parameter_group" "this" {
+  name   = var.name
+  family = "mysql8.4"
+  parameter {
+    name  = "require_secure_transport"
+    value = "1"
+  }
+}
+
 resource "aws_db_instance" "this" {
   identifier                  = var.name
   engine                      = "mysql"
@@ -145,6 +177,7 @@ resource "aws_db_instance" "this" {
   manage_master_user_password = true
   db_subnet_group_name        = aws_db_subnet_group.this.name
   vpc_security_group_ids      = [aws_security_group.db.id]
+  parameter_group_name        = aws_db_parameter_group.this.name
   publicly_accessible         = false
   storage_encrypted           = true
   skip_final_snapshot         = true
@@ -165,10 +198,11 @@ resource "aws_ecr_repository" "app" {
 # ---------- Load balancer ----------
 
 resource "aws_lb" "this" {
-  name               = var.name
-  load_balancer_type = "application"
-  subnets            = aws_subnet.public[*].id
-  security_groups    = [aws_security_group.alb.id]
+  name                       = var.name
+  load_balancer_type         = "application"
+  subnets                    = aws_subnet.public[*].id
+  security_groups            = [aws_security_group.alb.id]
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "app" {
@@ -188,6 +222,31 @@ resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"
+  default_action {
+    type = "redirect"
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+# The owner of the domain adds two records: one proves that it is theirs, one points to the load balancer.
+resource "aws_acm_certificate" "app" {
+  domain_name       = var.domain
+  validation_method = "DNS"
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.this.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+  certificate_arn   = aws_acm_certificate.app.arn
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app.arn
@@ -225,15 +284,23 @@ resource "aws_iam_role_policy_attachment" "execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-resource "aws_iam_role_policy" "read_db_secret" {
+# The hotels, and who may call with which key. A person writes it there once, so Terraform never sees it.
+locals {
+  settings_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.me.account_id}:parameter/${var.name}/settings"
+}
+
+resource "aws_iam_role_policy" "read_secrets" {
   role = aws_iam_role.execution.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["secretsmanager:GetSecretValue"]
-      Resource = [aws_db_instance.this.master_user_secret[0].secret_arn]
-    }]
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = [aws_db_instance.this.master_user_secret[0].secret_arn]
+      },
+      { Effect = "Allow", Action = ["ssm:GetParameters"], Resource = [local.settings_arn] }
+    ]
   })
 }
 
@@ -256,11 +323,16 @@ resource "aws_ecs_task_definition" "app" {
     environment = [
       { name = "DB_HOST", value = aws_db_instance.this.address },
       { name = "DB_NAME", value = "starter" },
-      { name = "APP_VERSION", value = var.image_tag }
+      { name = "DB_TLS", value = "VERIFY_IDENTITY" },
+      { name = "OHIP_URL", value = var.opera.ohip_url },
+      { name = "OHIP_CHAIN", value = var.opera.ohip_chain },
+      { name = "OHIP_PAYMENTS_URL", value = var.opera.ohip_payments_url },
+      { name = "OWS_PAYMENTS_URL", value = var.opera.ows_payments_url }
     ]
     secrets = [
       { name = "DB_USER", valueFrom = "${aws_db_instance.this.master_user_secret[0].secret_arn}:username::" },
-      { name = "DB_PASSWORD", valueFrom = "${aws_db_instance.this.master_user_secret[0].secret_arn}:password::" }
+      { name = "DB_PASSWORD", valueFrom = "${aws_db_instance.this.master_user_secret[0].secret_arn}:password::" },
+      { name = "SPRING_APPLICATION_JSON", valueFrom = local.settings_arn }
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -304,7 +376,7 @@ resource "aws_ecs_service" "app" {
     ignore_changes = [task_definition, desired_count]
   }
 
-  depends_on = [aws_lb_listener.http]
+  depends_on = [aws_lb_listener.https]
 }
 
 # ---------- Autoscaling: 2 to 4 tasks on CPU ----------
@@ -349,8 +421,11 @@ resource "aws_iam_role" "deploy" {
       Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
-        StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
-        StringLike   = { "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main" }
+        # Only a release that a person approved: GitHub gives this name to nobody else.
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:environment:production"
+        }
       }
     }]
   })
@@ -380,7 +455,14 @@ resource "aws_iam_role_policy" "deploy" {
 # ---------- Outputs ----------
 
 output "url" {
-  value = "http://${aws_lb.this.dns_name}"
+  value = "https://${var.domain}"
+}
+
+output "records_for_the_domain" {
+  value = {
+    points_to = aws_lb.this.dns_name
+    proof     = aws_acm_certificate.app.domain_validation_options
+  }
 }
 
 output "ecr_repository" {

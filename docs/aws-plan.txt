@@ -1,0 +1,666 @@
+Terraform will perform the following actions:
+
+  # aws_acm_certificate.app will be created
+  + resource "aws_acm_certificate" "app" {
+      + arn                       = (known after apply)
+      + domain_name               = "payments.example.com"
+      + domain_validation_options = (known after apply)
+      + id                        = (known after apply)
+      + key_algorithm             = (known after apply)
+      + not_after                 = (known after apply)
+      + not_before                = (known after apply)
+      + pending_renewal           = (known after apply)
+      + private_key_wo            = (write-only attribute)
+      + region                    = (known after apply)
+      + renewal_eligibility       = (known after apply)
+      + renewal_summary           = (known after apply)
+      + status                    = (known after apply)
+      + subject_alternative_names = (known after apply)
+      + tags_all                  = (known after apply)
+      + type                      = (known after apply)
+      + validation_emails         = (known after apply)
+      + validation_method         = "DNS"
+    }
+
+  # aws_appautoscaling_policy.cpu will be created
+  + resource "aws_appautoscaling_policy" "cpu" {
+      + alarm_arns         = (known after apply)
+      + arn                = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cpu-50"
+      + policy_type        = "TargetTrackingScaling"
+      + region             = (known after apply)
+      + resource_id        = "service/starter/app"
+      + scalable_dimension = "ecs:service:DesiredCount"
+      + service_namespace  = "ecs"
+
+      + target_tracking_scaling_policy_configuration {
+          + scale_in_cooldown  = 120
+          + scale_out_cooldown = 60
+          + target_value       = 50
+
+          + predefined_metric_specification {
+              + predefined_metric_type = "ECSServiceAverageCPUUtilization"
+            }
+        }
+    }
+
+  # aws_appautoscaling_target.app will be created
+  + resource "aws_appautoscaling_target" "app" {
+      + arn                = (known after apply)
+      + id                 = (known after apply)
+      + max_capacity       = 4
+      + min_capacity       = 2
+      + region             = (known after apply)
+      + resource_id        = "service/starter/app"
+      + role_arn           = (known after apply)
+      + scalable_dimension = "ecs:service:DesiredCount"
+      + service_namespace  = "ecs"
+      + tags_all           = (known after apply)
+    }
+
+  # aws_cloudwatch_log_group.app will be created
+  + resource "aws_cloudwatch_log_group" "app" {
+      + arn                         = (known after apply)
+      + deletion_protection_enabled = (known after apply)
+      + id                          = (known after apply)
+      + log_group_class             = (known after apply)
+      + name                        = "/ecs/starter"
+      + name_prefix                 = (known after apply)
+      + region                      = (known after apply)
+      + retention_in_days           = 7
+      + tags_all                    = (known after apply)
+    }
+
+  # aws_db_instance.this will be created
+  + resource "aws_db_instance" "this" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 20
+      + arn                                   = (known after apply)
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = (known after apply)
+      + backup_target                         = (known after apply)
+      + backup_window                         = (known after apply)
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + database_insights_mode                = (known after apply)
+      + db_name                               = "starter"
+      + db_subnet_group_name                  = "starter"
+      + deletion_protection                   = false
+      + domain_fqdn                           = (known after apply)
+      + endpoint                              = (known after apply)
+      + engine                                = "mysql"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "8.4"
+      + engine_version_actual                 = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + id                                    = (known after apply)
+      + identifier                            = "starter"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t4g.micro"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = (known after apply)
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = (known after apply)
+      + manage_master_user_password           = true
+      + master_user_secret                    = (known after apply)
+      + master_user_secret_kms_key_id         = (known after apply)
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = (known after apply)
+      + multi_tenant                          = (known after apply)
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = "starter"
+      + password_wo                           = (write-only attribute)
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = (known after apply)
+      + publicly_accessible                   = false
+      + region                                = (known after apply)
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = true
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_encrypted                     = true
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = (known after apply)
+      + tags_all                              = (known after apply)
+      + timezone                              = (known after apply)
+      + upgrade_rollout_order                 = (known after apply)
+      + username                              = "starter"
+      + vpc_security_group_ids                = [
+          + (known after apply),
+        ]
+    }
+
+  # aws_db_parameter_group.this will be created
+  + resource "aws_db_parameter_group" "this" {
+      + arn         = (known after apply)
+      + family      = "mysql8.4"
+      + id          = (known after apply)
+      + name        = "starter"
+      + name_prefix = (known after apply)
+      + region      = (known after apply)
+      + tags_all    = (known after apply)
+
+      + parameter {
+          + name  = "require_secure_transport"
+          + value = "1"
+        }
+    }
+
+  # aws_db_subnet_group.this will be created
+  + resource "aws_db_subnet_group" "this" {
+      + arn                     = (known after apply)
+      + id                      = (known after apply)
+      + name                    = "starter"
+      + name_prefix             = (known after apply)
+      + region                  = (known after apply)
+      + subnet_ids              = [
+          + (known after apply),
+          + (known after apply),
+        ]
+      + supported_network_types = (known after apply)
+      + tags_all                = (known after apply)
+      + vpc_id                  = (known after apply)
+    }
+
+  # aws_ecr_repository.app will be created
+  + resource "aws_ecr_repository" "app" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "starter"
+      + region               = (known after apply)
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = (known after apply)
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_ecs_cluster.this will be created
+  + resource "aws_ecs_cluster" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + name     = "starter"
+      + region   = (known after apply)
+      + tags_all = (known after apply)
+    }
+
+  # aws_ecs_service.app will be created
+  + resource "aws_ecs_service" "app" {
+      + arn                               = (known after apply)
+      + availability_zone_rebalancing     = (known after apply)
+      + cluster                           = (known after apply)
+      + desired_count                     = 2
+      + health_check_grace_period_seconds = 90
+      + iam_role                          = (known after apply)
+      + id                                = (known after apply)
+      + launch_type                       = "FARGATE"
+      + name                              = "app"
+      + platform_version                  = (known after apply)
+      + region                            = (known after apply)
+      + tags_all                          = (known after apply)
+      + task_definition                   = (known after apply)
+      + triggers                          = (known after apply)
+
+      + deployment_circuit_breaker {
+          + enable   = true
+          + rollback = true
+        }
+
+      + load_balancer {
+          + container_name   = "app"
+          + container_port   = 8080
+          + target_group_arn = (known after apply)
+        }
+
+      + network_configuration {
+          + assign_public_ip = true
+          + security_groups  = [
+              + (known after apply),
+            ]
+          + subnets          = [
+              + (known after apply),
+              + (known after apply),
+            ]
+        }
+    }
+
+  # aws_ecs_task_definition.app will be created
+  + resource "aws_ecs_task_definition" "app" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = (known after apply)
+      + cpu                      = "256"
+      + enable_fault_injection   = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = "starter"
+      + id                       = (known after apply)
+      + memory                   = "512"
+      + network_mode             = "awsvpc"
+      + region                   = (known after apply)
+      + requires_compatibilities = [
+          + "FARGATE",
+        ]
+      + revision                 = (known after apply)
+      + tags_all                 = (known after apply)
+
+      + runtime_platform {
+          + cpu_architecture        = "X86_64"
+          + operating_system_family = "LINUX"
+        }
+    }
+
+  # aws_iam_openid_connect_provider.github will be created
+  + resource "aws_iam_openid_connect_provider" "github" {
+      + arn             = (known after apply)
+      + client_id_list  = [
+          + "sts.amazonaws.com",
+        ]
+      + id              = (known after apply)
+      + tags_all        = (known after apply)
+      + thumbprint_list = (known after apply)
+      + url             = "https://token.actions.githubusercontent.com"
+    }
+
+  # aws_iam_role.deploy will be created
+  + resource "aws_iam_role" "deploy" {
+      + arn                 = (known after apply)
+      + assume_role_policy  = (known after apply)
+      + create_date         = (known after apply)
+      + id                  = (known after apply)
+      + managed_policy_arns = (known after apply)
+      + name                = "starter-github-deploy"
+      + name_prefix         = (known after apply)
+      + tags_all            = (known after apply)
+      + unique_id           = (known after apply)
+    }
+
+  # aws_iam_role.execution will be created
+  + resource "aws_iam_role" "execution" {
+      + arn                 = (known after apply)
+      + assume_role_policy  = jsonencode({})
+      + create_date         = (known after apply)
+      + id                  = (known after apply)
+      + managed_policy_arns = (known after apply)
+      + name                = "starter-execution"
+      + name_prefix         = (known after apply)
+      + tags_all            = (known after apply)
+      + unique_id           = (known after apply)
+    }
+
+  # aws_iam_role_policy.deploy will be created
+  + resource "aws_iam_role_policy" "deploy" {
+      + id          = (known after apply)
+      + name        = (known after apply)
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy.read_secrets will be created
+  + resource "aws_iam_role_policy" "read_secrets" {
+      + id          = (known after apply)
+      + name        = (known after apply)
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy_attachment.execution will be created
+  + resource "aws_iam_role_policy_attachment" "execution" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+      + role       = "starter-execution"
+    }
+
+  # aws_internet_gateway.this will be created
+  + resource "aws_internet_gateway" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + region   = (known after apply)
+      + tags_all = (known after apply)
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_lb.this will be created
+  + resource "aws_lb" "this" {
+      + arn                                                          = (known after apply)
+      + arn_suffix                                                   = (known after apply)
+      + dns_name                                                     = (known after apply)
+      + drop_invalid_header_fields                                   = true
+      + enable_prefix_for_ipv6_source_nat                            = (known after apply)
+      + enforce_security_group_inbound_rules_on_private_link_traffic = (known after apply)
+      + id                                                           = (known after apply)
+      + internal                                                     = (known after apply)
+      + ip_address_type                                              = (known after apply)
+      + load_balancer_type                                           = "application"
+      + name                                                         = "starter"
+      + name_prefix                                                  = (known after apply)
+      + region                                                       = (known after apply)
+      + secondary_ips_auto_assigned_per_subnet                       = (known after apply)
+      + security_groups                                              = [
+          + (known after apply),
+        ]
+      + subnets                                                      = [
+          + (known after apply),
+          + (known after apply),
+        ]
+      + tags_all                                                     = (known after apply)
+      + vpc_id                                                       = (known after apply)
+      + zone_id                                                      = (known after apply)
+    }
+
+  # aws_lb_listener.http will be created
+  + resource "aws_lb_listener" "http" {
+      + arn                                                                   = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 80
+      + protocol                                                              = "HTTP"
+      + region                                                                = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = (known after apply)
+      + tags_all                                                              = (known after apply)
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order = (known after apply)
+          + type  = "redirect"
+
+          + redirect {
+              + port        = "443"
+              + protocol    = "HTTPS"
+              + status_code = "HTTP_301"
+            }
+        }
+    }
+
+  # aws_lb_listener.https will be created
+  + resource "aws_lb_listener" "https" {
+      + arn                                                                   = (known after apply)
+      + certificate_arn                                                       = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 443
+      + protocol                                                              = "HTTPS"
+      + region                                                                = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+      + tags_all                                                              = (known after apply)
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+    }
+
+  # aws_lb_target_group.app will be created
+  + resource "aws_lb_target_group" "app" {
+      + arn                               = (known after apply)
+      + arn_suffix                        = (known after apply)
+      + connection_termination            = (known after apply)
+      + deregistration_delay              = "15"
+      + id                                = (known after apply)
+      + ip_address_type                   = (known after apply)
+      + load_balancer_arns                = (known after apply)
+      + load_balancing_algorithm_type     = (known after apply)
+      + load_balancing_anomaly_mitigation = (known after apply)
+      + load_balancing_cross_zone_enabled = (known after apply)
+      + name                              = "starter"
+      + name_prefix                       = (known after apply)
+      + port                              = 8080
+      + preserve_client_ip                = (known after apply)
+      + protocol                          = "HTTP"
+      + protocol_version                  = (known after apply)
+      + region                            = (known after apply)
+      + tags_all                          = (known after apply)
+      + target_type                       = "ip"
+      + vpc_id                            = (known after apply)
+
+      + health_check {
+          + matcher = "200"
+          + path    = "/actuator/health/readiness"
+          + timeout = (known after apply)
+        }
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = (known after apply)
+      + route            = [
+          + {
+              + cidr_block = "0.0.0.0/0"
+              + gateway_id = (known after apply)
+            },
+        ]
+      + tags_all         = (known after apply)
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.public[0] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.public[1] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_security_group.alb will be created
+  + resource "aws_security_group" "alb" {
+      + arn         = (known after apply)
+      + egress      = [
+          + {
+              + cidr_blocks = [
+                  + "0.0.0.0/0",
+                ]
+              + from_port   = 0
+              + protocol    = "-1"
+              + to_port     = 0
+            },
+        ]
+      + id          = (known after apply)
+      + ingress     = [
+          + {
+              + cidr_blocks = [
+                  + "0.0.0.0/0",
+                ]
+              + description = "HTTPS"
+              + from_port   = 443
+              + protocol    = "tcp"
+              + to_port     = 443
+            },
+          + {
+              + cidr_blocks = [
+                  + "0.0.0.0/0",
+                ]
+              + description = "Only to send the caller on to HTTPS"
+              + from_port   = 80
+              + protocol    = "tcp"
+              + to_port     = 80
+            },
+        ]
+      + name        = "starter-alb"
+      + name_prefix = (known after apply)
+      + owner_id    = (known after apply)
+      + region      = (known after apply)
+      + tags_all    = (known after apply)
+      + vpc_id      = (known after apply)
+    }
+
+  # aws_security_group.app will be created
+  + resource "aws_security_group" "app" {
+      + arn         = (known after apply)
+      + egress      = [
+          + {
+              + cidr_blocks = [
+                  + "0.0.0.0/0",
+                ]
+              + from_port   = 0
+              + protocol    = "-1"
+              + to_port     = 0
+            },
+        ]
+      + id          = (known after apply)
+      + ingress     = [
+          + {
+              + description     = "Only from the load balancer"
+              + from_port       = 8080
+              + protocol        = "tcp"
+              + security_groups = [
+                  + (known after apply),
+                ]
+              + to_port         = 8080
+            },
+        ]
+      + name        = "starter-app"
+      + name_prefix = (known after apply)
+      + owner_id    = (known after apply)
+      + region      = (known after apply)
+      + tags_all    = (known after apply)
+      + vpc_id      = (known after apply)
+    }
+
+  # aws_security_group.db will be created
+  + resource "aws_security_group" "db" {
+      + arn         = (known after apply)
+      + egress      = (known after apply)
+      + id          = (known after apply)
+      + ingress     = [
+          + {
+              + description     = "Only from the app tasks"
+              + from_port       = 3306
+              + protocol        = "tcp"
+              + security_groups = [
+                  + (known after apply),
+                ]
+              + to_port         = 3306
+            },
+        ]
+      + name        = "starter-db"
+      + name_prefix = (known after apply)
+      + owner_id    = (known after apply)
+      + region      = (known after apply)
+      + tags_all    = (known after apply)
+      + vpc_id      = (known after apply)
+    }
+
+  # aws_subnet.public[0] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                 = (known after apply)
+      + availability_zone                   = "eu-central-1a"
+      + availability_zone_id                = (known after apply)
+      + cidr_block                          = "10.30.0.0/24"
+      + id                                  = (known after apply)
+      + ipv6_cidr_block                     = (known after apply)
+      + ipv6_cidr_block_association_id      = (known after apply)
+      + map_public_ip_on_launch             = true
+      + network_firewall_connectivity_type  = (known after apply)
+      + owner_id                            = (known after apply)
+      + private_dns_hostname_type_on_launch = (known after apply)
+      + region                              = (known after apply)
+      + tags_all                            = (known after apply)
+      + vpc_id                              = (known after apply)
+    }
+
+  # aws_subnet.public[1] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                 = (known after apply)
+      + availability_zone                   = "eu-central-1b"
+      + availability_zone_id                = (known after apply)
+      + cidr_block                          = "10.30.1.0/24"
+      + id                                  = (known after apply)
+      + ipv6_cidr_block                     = (known after apply)
+      + ipv6_cidr_block_association_id      = (known after apply)
+      + map_public_ip_on_launch             = true
+      + network_firewall_connectivity_type  = (known after apply)
+      + owner_id                            = (known after apply)
+      + private_dns_hostname_type_on_launch = (known after apply)
+      + region                              = (known after apply)
+      + tags_all                            = (known after apply)
+      + vpc_id                              = (known after apply)
+    }
+
+  # aws_vpc.this will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.30.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + network_firewall_association         = (known after apply)
+      + owner_id                             = (known after apply)
+      + region                               = (known after apply)
+      + tags_all                             = (known after apply)
+    }
+
+Plan: 31 to add, 0 to change, 0 to destroy.
