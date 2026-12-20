@@ -17,6 +17,9 @@ The payment system knows the card. It tells us two things about it, and we pass 
 - **R4** Each Opera gets them in its own language. Opera Cloud: its code for the card, such as `Va`, and the approval code.
   Opera 5.6: a short remark, such as `VISA A12345`.
 - **R5** The same payment again with other card details is another payment, and is refused.
+- **R6** An id that looks like a card number is refused: 13 or more digits in a row, or groups of digits as on a card. This
+  is for the id of the payment and for the reservation. A harmless id of that form is refused as well. So the payment
+  system notices at its first payment, and not by chance.
 
 ## Accepted for now
 

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -105,6 +106,38 @@ class PaymentCardTest extends IntegrationTest {
     assertThat(answer.body()).contains("card." + wrong).doesNotContain(CARD);
     assertThat(output).doesNotContain(CARD, "IN   PAY");
     assertThat(isStoredAnywhere(CARD)).isFalse();
+  }
+
+  // 15 digits are an Amex. A hotel has to be one of ours, so that is refused in any case.
+  @ParameterizedTest(name = "[{index}] {0} is {1}")
+  @CsvSource({
+    "transactionId, 4111111111111111",
+    "transactionId, T-4111111111111111-1",
+    "transactionId, 4111 1111 1111 1111",
+    "transactionId, 378282246310005",
+    "transactionId, 3782-822463-10005",
+    "reservation, 4111111111111111",
+    "reservation, R/4111-1111-1111-1111",
+    "hotel, 4111111111111111"
+  })
+  void refusesAnIdThatLooksLikeACardNumber(String field, String id, CapturedOutput output) {
+    String json =
+        payment(transactionId, "DEMO1", "")
+            .replaceFirst("\"" + field + "\":\"[^\"]*\"", "\"" + field + "\":\"" + id + "\"");
+    Answer answer = send(http(PAYMENTS), json);
+
+    assertThat(answer.status()).isEqualTo(400);
+    assertThat(answer.body()).contains("'" + field + "'").doesNotContain(id);
+    assertThat(output).contains("request refused field=" + field).doesNotContain(id, "IN   PAY");
+    assertThat(isStoredAnywhere(id)).isFalse();
+  }
+
+  // The first is a UUID that has only digits by chance: it must not be refused one day in a year.
+  @ParameterizedTest(name = "[{index}] {0}")
+  @ValueSource(
+      strings = {"11111111-1111-4111-8111-111111111111", "123456789012", "20261220-101530"})
+  void takesALongIdThatIsNoCardNumber(String id) {
+    assertThat(send(http(PAYMENTS), payment(id, "DEMO1", "")).status()).isEqualTo(202);
   }
 
   static Stream<Named<String>> cardData() {
