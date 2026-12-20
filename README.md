@@ -42,8 +42,8 @@ done
 ```
 IN   OHIP  event=UPDATE_RESERVATION hotel=DEMO1 reservation=R-1001
 IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001
-IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR
-OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR result=POSTED attempt=1
+IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA approval=A12345
+OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA approval=A12345 result=POSTED attempt=1
 ```
 
 Everything is saved before it is confirmed. This shows it:
@@ -119,7 +119,7 @@ scripts/check.sh security     # only one
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all seventeen.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all nineteen.
 
 | Folder | What is in it |
 |---|---|

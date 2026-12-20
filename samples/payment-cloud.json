@@ -3,5 +3,6 @@
   "hotel": "DEMO1",
   "reservation": "R-1001",
   "amount": 120.00,
-  "currency": "EUR"
+  "currency": "EUR",
+  "card": { "type": "VISA", "approvalCode": "A12345" }
 }

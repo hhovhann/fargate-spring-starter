@@ -73,7 +73,9 @@ public final class FakeOperaPayments {
     next.set(once);
   }
 
-  /** Every payment on a guest's bill: way in, hotel, reservation, amount, reference. */
+  /**
+   * Every payment on a guest's bill: way in, hotel, reservation, amount, card if any, reference.
+   */
   public List<String> posted() {
     return List.copyOf(posted);
   }
@@ -117,6 +119,11 @@ public final class FakeOperaPayments {
                 path[6],
                 amount.path("amount").decimalValue().setScale(2),
                 amount.path("currencyCode").asString());
+    JsonNode card = criteria.path("paymentMethod").path("paymentCard");
+    if (card.isObject()) {
+      payment +=
+          " " + card.path("cardType").asString() + " " + card.path("approvalCode").asString();
+    }
     return new Answer(post(payment, criteria.path("postingReference").asString()) ? 201 : 409, "");
   }
 
@@ -132,6 +139,8 @@ public final class FakeOperaPayments {
                 element(message, "HotelReference").getAttribute("hotelCode"),
                 element(message, "UniqueID").getTextContent(),
                 element(message, "Posting").getAttribute("Charge"));
+    String info = element(message, "Posting").getAttribute("ShortInfo");
+    payment += info.isEmpty() ? "" : " " + info;
     String result =
         post(payment, element(message, "Reference").getTextContent())
             ? "<Result resultStatusFlag=\"SUCCESS\"/>"
