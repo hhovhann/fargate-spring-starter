@@ -1,0 +1,9 @@
+right password
+  OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR card=MASTERCARD **** 5678 approval=B67890 result=POSTED attempt=1
+  On the guest's bill: 1
+  As expected.
+wrong password
+  OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR card=MASTERCARD **** 5678 approval=B67890 result=FAILED attempt=1
+  OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR card=MASTERCARD **** 5678 approval=B67890 result=FAILED attempt=2
+  On the guest's bill: 0
+  As expected.

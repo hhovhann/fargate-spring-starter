@@ -6,7 +6,7 @@ key: somebody leaves a cloud key in the settings
     RuleID:      aws-access-token
 open-endpoint: somebody adds an endpoint and opens it to everybody
   stopped by 'tests':
-    [ERROR] am.hhovhann.adapters.security.ApiAccessTest.everyEndpointTheAppHasNeedsAKey -- Time elapsed: 0.019 s <<< FAILURE!
+    [ERROR] am.hhovhann.adapters.security.ApiAccessTest.everyEndpointTheAppHasNeedsAKey -- Time elapsed: 0.026 s <<< FAILURE!
 long-method: somebody writes a method with 40 lines
   stopped by 'build':
     [ERROR] src/main/java/am/hhovhann/adapters/web/PaymentController.java:[22,3] (sizes) MethodLength: Method receive length is 41 lines (max allowed is 30).
@@ -39,22 +39,22 @@ unplanned-change: somebody changes the infrastructure and forgets the plan that 
     docs/aws-plan.txt is out of date. To renew it: cp target/checks/aws-plan.txt docs/aws-plan.txt
 forgotten-setting: somebody forgets a setting of the app on AWS
   stopped by 'tests':
-    [ERROR] am.hhovhann.InfrastructureTest.everySettingTheAppNeedsIsThere -- Time elapsed: 0.009 s <<< FAILURE!
+    [ERROR] am.hhovhann.InfrastructureTest.everySettingTheAppNeedsIsThere -- Time elapsed: 0.011 s <<< FAILURE!
 unchecked-database: somebody lets the app talk to any database
   stopped by 'tests':
-    [ERROR] am.hhovhann.InfrastructureTest.theCertificateOfTheDatabaseIsChecked -- Time elapsed: 0.005 s <<< FAILURE!
+    [ERROR] am.hhovhann.InfrastructureTest.theCertificateOfTheDatabaseIsChecked -- Time elapsed: 0.006 s <<< FAILURE!
 card-number: somebody lets a card number in as an approval code
   stopped by 'tests':
-    [ERROR] am.hhovhann.core.CardTest.refusesWhatCouldBeACardNumberOrAFakeLine(String)[4] -- Time elapsed: 0.006 s <<< FAILURE!
+    [ERROR] am.hhovhann.core.CardTest.refusesWhatCouldBeACardNumberOrAFakeLine(String)[4] -- Time elapsed: 0.004 s <<< FAILURE!
 long-last-four: somebody lets more than the last four digits of a card in
   stopped by 'tests':
-    [ERROR] am.hhovhann.core.CardTest.refusesAnythingButFourDigits(String)[3] -- Time elapsed: 0.005 s <<< FAILURE!
+    [ERROR] am.hhovhann.core.CardTest.refusesAnythingButFourDigits(String)[3] -- Time elapsed: 0.006 s <<< FAILURE!
 lost-approval: somebody forgets to save the approval of the bank
   stopped by 'tests':
-    [ERROR] am.hhovhann.adapters.web.PaymentCardTest.theHotelSeesTheCard(String, String, String, String)[1] -- Time elapsed: 0.022 s <<< FAILURE!
+    [ERROR] am.hhovhann.adapters.web.PaymentCardTest.theHotelSeesTheCard(String, String, String, String)[1] -- Time elapsed: 0.021 s <<< FAILURE!
 lost-login: somebody forgets the password for Opera 5.6
   stopped by 'tests':
-    [ERROR] am.hhovhann.adapters.paymentsout.OwsPaymentSenderTest.operaTakesThePaymentOfAKioskItKnows -- Time elapsed: 0.004 s <<< FAILURE!
+    [ERROR] am.hhovhann.adapters.paymentsout.OwsPaymentSenderTest.operaTakesThePaymentOfAKioskItKnows -- Time elapsed: 0.007 s <<< FAILURE!
 old-exception: somebody keeps an exception after its end date
   stopped by 'infrastructure':
     AWS-0164 (HIGH): Subnet associates public IP address.

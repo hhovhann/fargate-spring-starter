@@ -28,7 +28,7 @@ STAGE = (ROOT / "demo/stage.html").as_uri()
 REAL = ROOT / "demo/real"
 APP, PAGE = "http://localhost:8080", "http://localhost:3000/d/flow?kiosk"
 GITHUB = "https://github.com/hhovhann/fargate-spring-starter"
-IDS = ["hello", "agenda", "problem", "ways", "solution", "stack", "start", "payment", "twice", "crash", "away", "idea", "code", "pipeline",
+IDS = ["hello", "agenda", "problem", "ways", "solution", "stack", "start", "payment", "kiosk", "twice", "crash", "away", "idea", "code", "pipeline",
        "bad", "checkers", "release", "aws", "load", "honest", "next", "bye"]
 AGENDA = [["The problem", "two kinds of hotels, one payment"], ["The solution", "one small app in the middle"], ["See it run", "also when things go wrong"],
           ["From an idea to a release", "one change, step by step"], ["On AWS", "how it would run there"], ["What is real", "and what could come next"]]
@@ -37,9 +37,9 @@ CHANGE = "card-details"  # the branch of the change that the video follows
 SHOWN = os.environ.get("DEMO_BRANCH", "main")  # where its files are opened on GitHub. Another branch only for a dry run
 COMPOSE = ["docker", "compose", "-p", "starter-video", "--profile", "monitoring"]  # its own name: a demo that is running stays untouched
 PORTS = [3000, 3306, 8080, 9090]
-SCENES = ["opening", "explain", "start", "pay", "twice", "crash", "away", "change", "pipeline", "bad", "checkers", "release", "aws", "load", "end"]
+SCENES = ["opening", "explain", "start", "pay", "old", "twice", "crash", "away", "change", "pipeline", "bad", "checkers", "release", "aws", "load", "end"]
 ONLY = os.environ.get("DEMO_ONLY", "").split()  # some scenes only, to try a change. Never for the real video
-NEEDS_APP = not ONLY or bool(set(ONLY) & {"start", "pay", "twice", "away"})
+NEEDS_APP = not ONLY or bool(set(ONLY) & {"start", "pay", "old", "twice", "away"})
 
 
 # ---------------------------------------------------------------- what is said, and the real numbers in it
@@ -56,6 +56,13 @@ def bad_changes():
     text = re.sub(r"\x1b\[[0-9;]*m", "", real("bad-changes.txt"))
     assert "NOT STOPPED" not in text and "another reason" not in text, "a bad change got through"
     return re.findall(r"^[\w-]+: somebody (.+)\n\s+stopped by '(\w+)'", text, re.M)
+
+
+def wrong_password():
+    """What scripts/kiosk.sh wrote when the app did not know the password of the old Opera."""
+    right, wrong = real("kiosk.txt").split("wrong password\n")
+    assert "On the guest's bill: 1" in right and "On the guest's bill: 0" in wrong and "NOT AS EXPECTED" not in right + wrong, "the kiosk test says something else"
+    return [line.strip() for line in wrong.splitlines() if "OUT" in line or "bill" in line]
 
 
 def tests():
@@ -109,8 +116,8 @@ def call(method, path, key, body=None):
         return e.code
 
 
-def payment(number, reservation):
-    return {"transactionId": number, "hotel": "DEMO1", "reservation": reservation, "amount": 120.00, "currency": "EUR",
+def payment(number, reservation, hotel="DEMO1"):
+    return {"transactionId": number, "hotel": hotel, "reservation": reservation, "amount": 120.00, "currency": "EUR",
             "card": {"type": "VISA", "lastFour": "1234", "approvalCode": "A12345"}}
 
 
@@ -222,7 +229,8 @@ class Story:
         self.tell("ways", None, lambda: (self.do("on", "line"), go("w1", blue, "booking")), lambda: (self.do("on", "calls"), go("w2", blue, "booking")),
                   self.on("secure"), lambda: (self.do("on", "two"), go("w3", green, "payment")), self.on("never"))
         self.tell("solution", (self.part(2), None), (lambda: self.stage("map"), lambda: self.do("app")), lambda: go("w3", green, "payment"), self.on("save"),
-                  self.on("choose"), self.on("words"), lambda: (self.do("on", "send"), go("w1", green, "payment", True)))
+                  self.on("choose"), self.on("words"), lambda: (self.do("on", "send"), go("w1", green, "payment", True)),
+                  lambda: (self.do("on", "kiosk"), go("w2", green, "payment", True)))
         self.stage("stack")
         self.tell("stack", None, self.one_by_one(["Java", "MySQL", "Docker", "GitHub"], "stack-1"))
 
@@ -355,6 +363,32 @@ class Story:
         self.tell("crash", (lambda: self.problem("The app crashes while Opera keeps sending", "scripts/crash.sh", "real output"), self.why("What happens", "The app crashes. Opera goes on")),
                   lambda: (output("before"), rec.expect(self.pg, "#p-con", f"Opera sent {sent} bookings. Missing: {missing}.")),
                   None, self.why("Why", "The place in the stream was only in memory"), self.why("Good practice", "Save the place together with the booking"), now)
+
+    def old(self):
+        def pays():
+            status = call("POST", "/api/payments", "demo-key-payments", payment("T-550", "R-5500", "DEMO2"))
+            assert status == 202
+            self.line("p-con", f"payment T-550  120.00 EUR  hotel DEMO2  ->  {status} accepted", "in")
+
+        def posted():
+            wait_for(lambda: self.console.count("OUT  OWS", "R-5500", "POSTED") == 1, 20)
+            self.line("p-con", "")
+            self.line("p-con", "sent to Opera 5.6:", "plain")
+            self.line("p-con", next(line for line in self.console.lines if line.startswith("OUT  OWS") and "R-5500" in line))
+            self.do("why", "Why", "The app signs in as a kiosk that Opera knows")
+            rec.expect(self.pg, "#p-con", "result=POSTED")
+
+        def refused():
+            self.stage("problem", "real output")
+            self.do("clear", "p-con")
+            self.do("text", "p-con-title", "scripts/kiosk.sh, with a wrong password")
+            for line in wrong_password():
+                self.line("p-con", line, "bad" if "OUT" in line else "ok")
+                rec.nap(0.35)
+            self.do("why", "Wrong password", "Refused. The payment stays saved, and the app tries again")
+            rec.expect(self.pg, "#p-con", "On the guest's bill: 0")
+        self.tell("kiosk", (lambda: (self.problem("A hotel with the old Opera", "live calls to the app", "live"), self.do("why", "What happens", "A guest pays in a hotel with Opera 5.6")), pays),
+                  posted, refused)
 
     def twice(self):
         def six():

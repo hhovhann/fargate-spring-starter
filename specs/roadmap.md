@@ -19,7 +19,7 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 ## Explained in the demo, not built
 
 - Bookings that arrive as files. [Notes](backlog/booking-files.md)
-- Reports by email, a data hub, a kiosk, and messages to the guest. [Notes](backlog/more-ways-in.md)
+- Reports by email, a data hub, and messages to the guest. [Notes](backlog/more-ways-in.md)
 - Moving one hotel at a time from an old system. [Steps](../docs/next-steps.md)
 
 ## Later, only if needed
