@@ -2,6 +2,7 @@ package am.hhovhann.adapters.console;
 
 import am.hhovhann.core.Booking;
 import am.hhovhann.core.Card;
+import am.hhovhann.core.DueBooking;
 import am.hhovhann.core.DuePayment;
 import am.hhovhann.core.MessageConsole;
 import am.hhovhann.core.OperaVersion;
@@ -55,6 +56,19 @@ class LogMessageConsole implements MessageConsole {
     messages.info(
         "OUT  %-5s %s result=%s attempt=%d"
             .formatted(through, describe(due.payment()), result, due.attempt()));
+  }
+
+  @Override
+  public void bookingSent(DueBooking due, PostingResult result) {
+    Booking booking = due.booking();
+    messages.info(
+        "OUT  PAY   booking event=%-18s hotel=%s reservation=%s result=%s attempt=%d"
+            .formatted(
+                booking.event(),
+                booking.hotel(),
+                booking.reservation(),
+                result == PostingResult.FAILED ? "FAILED" : "SENT",
+                due.attempt()));
   }
 
   private static String describe(Payment payment) {

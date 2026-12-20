@@ -21,6 +21,7 @@ flowchart TB
   end
   A1 -->|payments| OC
   A2 -->|payments| O5
+  A2 -->|bookings| P
 ```
 
 **Why two copies?** A copy is the same app, started twice. They are like two people at one reception desk with one guest
@@ -107,7 +108,6 @@ of 10 December 2026, with 730 hours.
 | The app uses the main user of the database | One user to change tables, one with fewer rights for the app | A hole in the app does less harm |
 | Alarms turn a page red | Alarms reach the person on duty | Nobody looks at a page at night |
 | Opera is simulated | A login to Opera Cloud, renewed every hour | The real one asks for it |
-| Bookings end in our database | They go on to the payment system | That is where the guest pays |
 | A firewall by address | A web firewall that also limits the calls | Somebody may try many keys |
 
 ## The same on Oracle's cloud (OCI)
@@ -135,7 +135,8 @@ It costs money from the first hour. In short, from the folder `infra`:
 
 1. Write the hotels and callers into the Parameter Store as `/starter/settings`, as a `SecureString`.
    The form is the one of `SPRING_APPLICATION_JSON` in [`docker-compose.yml`](../docker-compose.yml).
-   Write the login for Opera 5.6 as `/starter/ows-user` and `/starter/ows-password`, in the same way.
+   Write the login for Opera 5.6 as `/starter/ows-user` and `/starter/ows-password`, and the key for the payment
+   system as `/starter/payment-system-key`, in the same way.
 2. Create the image store first (`-target=aws_ecr_repository.app`) and push the first image, built for `linux/amd64`.
 3. Read `terraform plan`, then create the rest, and add the two records it prints to the domain.
 4. Switch on the release, as the comment in [`pipeline.yml`](../.github/workflows/pipeline.yml) says.

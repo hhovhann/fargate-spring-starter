@@ -31,7 +31,14 @@ class InfrastructureTest {
 
   // The first one holds the hotels and the callers. The app has no default for them either.
   @ParameterizedTest(name = "[{index}] {0}")
-  @ValueSource(strings = {"SPRING_APPLICATION_JSON", "DB_PASSWORD", "OWS_USER", "OWS_PASSWORD"})
+  @ValueSource(
+      strings = {
+        "SPRING_APPLICATION_JSON",
+        "DB_PASSWORD",
+        "OWS_USER",
+        "OWS_PASSWORD",
+        "PAYMENT_SYSTEM_KEY"
+      })
   void comesFromTheSecretStore(String setting) throws IOException {
     assertThat(terraform())
         .contains("{ name = \"" + setting + "\", valueFrom = ")

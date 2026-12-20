@@ -7,6 +7,10 @@ x-ows-login: &ows-login
   OWS_USER: demo-user
   OWS_PASSWORD: demo-ows-password
 
+# How the app and the fake payment system know each other. Only for the demo as well.
+x-payment-system: &payment-system
+  PAYMENT_SYSTEM_KEY: demo-key-to-payment-system
+
 services:
   mysql:
     image: mysql:8.4
@@ -25,21 +29,27 @@ services:
     image: starter-fake-opera
     build: { context: ., target: fake-opera }
     environment:
-      <<: *ows-login
+      <<: [*ows-login, *payment-system]
       PAUSE_MS: "${PAUSE_MS:-5000}"
+      # The guests pay through the app's normal door, with the key of the payment system.
+      APP_URL: http://app:8080
+      APP_KEY: demo-key-payments
+      GUEST_PAYS: "${GUEST_PAYS:-true}"
   app:
     image: "${APP_IMAGE:-starter-app}"
     build: { context: ., target: app }
     environment:
-      <<: *ows-login
+      <<: [*ows-login, *payment-system]
       DB_HOST: mysql
+      PAYMENT_SYSTEM_URL: http://fake-opera:8092
+      PAYMENT_SYSTEM_ALLOW_UNENCRYPTED: "true"
       # Only because the database runs on this machine. On AWS its certificate is checked.
       DB_TLS: PREFERRED
       OHIP_URL: ws://fake-opera:8090
       OHIP_CHAIN: DEMO
       OHIP_PAYMENTS_URL: http://fake-opera:8091
       OWS_PAYMENTS_URL: http://fake-opera:8091/ows
-      # Only because the fake Opera runs on this machine.
+      # Only because the fake Opera and the fake payment system run on this machine.
       OPERA_ALLOW_UNENCRYPTED: "true"
       # Swagger, for the demo only: http://localhost:8080/swagger-ui.html
       API_PAGE: "true"

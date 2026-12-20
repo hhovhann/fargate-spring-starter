@@ -1,5 +1,6 @@
 package am.hhovhann.adapters.paymentsout;
 
+import am.hhovhann.adapters.Http;
 import am.hhovhann.core.Amount;
 import am.hhovhann.core.Card;
 import am.hhovhann.core.CardType;
@@ -23,7 +24,7 @@ class OhipPaymentSender implements PaymentSender {
   private final RestClient opera;
 
   OhipPaymentSender(PaymentsOutProperties properties) {
-    this.opera = OperaHttp.client(properties.cloudUrl(), properties.timeout());
+    this.opera = Http.client(properties.cloudUrl(), properties.timeout());
   }
 
   @Override

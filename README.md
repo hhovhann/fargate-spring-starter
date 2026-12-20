@@ -4,10 +4,11 @@ A small service between hotel systems and a payment system, with its full delive
 specs, tests, security checks, a Docker image and infrastructure as code.
 
 ```
- Opera Cloud (OHIP) --events--> app                app --payment--> Opera Cloud (OHIP)
- Opera 5.6 (OXI) -----XML-----> app                app --payment--> Opera 5.6 (OWS)
-                                 ^
- payment system ----payment------+                 every step is printed on the console
+ Opera Cloud (OHIP) --events--> app --booking--> payment system: it asks the guest to pay
+ Opera 5.6 (OXI) -----XML-----> app <--payment-- payment system
+                                app --payment--> Opera Cloud (OHIP) or Opera 5.6 (OWS)
+
+ every step is printed on the console
 ```
 
 **Try it without installing anything:** [follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/) step by step.
@@ -23,7 +24,9 @@ Needs only Docker.
 docker compose up --build
 ```
 
-Bookings from the fake Opera Cloud appear on the console every few seconds. In a second terminal,
+Bookings from the fake Opera Cloud appear on the console every few seconds. Each one goes on to the fake payment
+system. For a new booking it "sends the guest a link", the guest pays a few seconds later, and the payment goes to
+the guest's bill in Opera: the whole circle, on its own. In a second terminal,
 send one the way Opera 5.6 does:
 
 ```bash
@@ -128,7 +131,7 @@ scripts/check.sh security     # only one
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twenty-one.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twenty-two.
 
 | Folder | What is in it |
 |---|---|

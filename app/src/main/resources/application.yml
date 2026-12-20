@@ -44,6 +44,13 @@ app:
     first-pause: 5s
     claim-for: 30s
     poll-pause: 1s
+  payment-system:
+    # No defaults: without them no booking reaches the payment system.
+    url: ${PAYMENT_SYSTEM_URL}
+    key: ${PAYMENT_SYSTEM_KEY}
+    # Its own setting: allowing plain HTTP to a fake Opera must not send this key in plain text.
+    allow-unencrypted: ${PAYMENT_SYSTEM_ALLOW_UNENCRYPTED:false}
+    timeout: 5s
   payments-out:
     cloud-url: ${OHIP_PAYMENTS_URL}
     onprem-url: ${OWS_PAYMENTS_URL}

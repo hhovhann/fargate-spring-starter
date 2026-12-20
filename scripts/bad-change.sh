@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 project=$PWD
 code=app/src/main/java/am/hhovhann/adapters
 DEMO="sql-injection key open-endpoint"
-MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database card-number long-last-four lost-approval lost-login old-exception broken-tool"
+MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database card-number long-last-four lost-approval lost-order lost-login old-exception broken-tool"
 failed=0
 work=$(mktemp -d)
 trap 'rm -rf "$work" 2>/dev/null || true' EXIT
@@ -114,6 +114,9 @@ change() {
     lost-approval)
       what="forgets to save the approval of the bank" check=tests proof=theHotelSeesTheCard
       replace "$code/database/JdbcPaymentStore.java" ': payment.card().approvalCode())' ': "LOST")' ;;
+    lost-order)
+      what="lets a cancellation overtake its booking" check=tests proof=aCancellationWaitsForItsBooking
+      replace "$code/database/JdbcBookingStore.java" "e.state <> 'SENT')" "e.state = 'NEVER')" ;;
     lost-login)
       what="forgets the password for Opera 5.6" check=tests proof=operaTakesThePaymentOfAKioskItKnows
       replace "$code/paymentsout/OwsMessages.java" 'xml(login.password())' 'xml("")' ;;
