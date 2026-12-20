@@ -25,6 +25,7 @@ wait_until() { # what, seconds, command...
   ok "$what"
 }
 printed() { console | grep -qF -- "$1"; }
+paid_by_a_guest() { console | grep -F "OUT  OHIP" | grep -qE "card=VISA \*{4} 4242 approval=G[A-Za-z0-9]+ result=POSTED"; }
 times() { console | grep -cF -- "$1" || true; }
 expect() { # what, expected status, curl arguments...
   local what=$1 status=$2 got; shift 2
@@ -60,6 +61,10 @@ wait_until "and posted through OWS" 10 printed "OUT  OWS   payment hotel=DEMO2 r
 if [ "$(times 'approval=A12345 result=')" = 1 ]; then ok "the repeated payment was sent once"; else bad "the repeated payment was sent again"; fi
 post "a payment with a card number is refused" 400 /api/payments application/json \
   '{"transactionId":"T-3","hotel":"DEMO1","reservation":"R-1","amount":1,"currency":"EUR","cardNumber":"4111111111111111"}'
+
+echo "The whole circle"
+wait_until "a new booking goes on to the payment system" 40 printed "OUT  PAY   booking event=NEW_RESERVATION    hotel=DEMO1"
+wait_until "the guest pays, and the payment is on the bill" 40 paid_by_a_guest
 
 echo "Overview"
 if curl -fsS -m 10 -H "X-Api-Key: demo-key-support" "$APP/api/messages" | grep -q '"T-1".*"POSTED"\|"POSTED".*"T-1"'; then ok "the saved payment is shown as posted"; else bad "the saved payment is not shown"; fi

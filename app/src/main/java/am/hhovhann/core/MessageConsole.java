@@ -8,4 +8,6 @@ public interface MessageConsole {
   void paymentReceived(Payment payment);
 
   void paymentSent(DuePayment due, OperaVersion opera, PostingResult result);
+
+  void bookingSent(DueBooking due, PostingResult result);
 }

@@ -1,5 +1,6 @@
 package am.hhovhann.adapters.paymentsout;
 
+import am.hhovhann.adapters.Http;
 import am.hhovhann.core.OperaVersion;
 import am.hhovhann.core.Payment;
 import am.hhovhann.core.PaymentSender;
@@ -20,7 +21,7 @@ class OwsPaymentSender implements PaymentSender {
   private final OwsLogin login;
 
   OwsPaymentSender(PaymentsOutProperties properties) {
-    this.opera = OperaHttp.client(properties.onpremUrl(), properties.timeout());
+    this.opera = Http.client(properties.onpremUrl(), properties.timeout());
     this.login = properties.onpremLogin();
   }
 

@@ -32,6 +32,11 @@ app:
     first-pause: 50ms
     claim-for: 10s
     poll-pause: 1h
+  payment-system:
+    url: http://localhost:1
+    key: test-key-to-payment-system
+    allow-unencrypted: true
+    timeout: 2s
   payments-out:
     cloud-url: http://localhost:1
     onprem-url: http://localhost:1/ows

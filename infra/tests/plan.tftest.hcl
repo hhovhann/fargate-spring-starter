@@ -12,8 +12,9 @@ mock_provider "aws" {
 }
 
 variables {
-  github_repo = "owner/repo"
-  domain      = "payments.example.com"
+  github_repo        = "owner/repo"
+  domain             = "payments.example.com"
+  payment_system_url = "https://pay.example.com"
   opera = {
     ohip_url          = "wss://cloud.example.com/subscriptions"
     ohip_chain        = "DEMO"

@@ -2,6 +2,9 @@
 services:
   mysql:
     ports: !reset []
+  # The load test counts its own payments only, so no guest pays on top.
+  fake-opera:
+    environment: { GUEST_PAYS: "false" }
   app:
     ports: !reset []
     deploy: { replicas: "${COPIES:-6}" }

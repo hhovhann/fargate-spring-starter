@@ -19,7 +19,8 @@ class JdbcMessageHistory implements MessageHistory {
   public List<SavedMessage> latest(int limit) {
     return jdbc.sql(
             """
-            select received_at, 'BOOKING' type, event_id id, hotel, reservation, event state
+            select received_at, 'BOOKING' type, event_id id, hotel, reservation,
+              concat(event, ' ', state) state
             from booking
             union all
             select received_at, 'PAYMENT', transaction_id, hotel, reservation, state
