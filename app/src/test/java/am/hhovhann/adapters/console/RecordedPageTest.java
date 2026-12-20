@@ -32,8 +32,7 @@ class RecordedPageTest {
 
   private static final Pattern LINE = Pattern.compile("\"((?:IN|OUT) .*)\"");
   private static final Pattern SENT_BOOKING =
-      Pattern.compile(
-          "event=(\\S+) +hotel=(\\S+) reservation=(\\S+) result=(\\S+) attempt=(\\d+)");
+      Pattern.compile("event=(\\S+) +hotel=(\\S+) reservation=(\\S+) result=(\\S+) attempt=(\\d+)");
   private static final Pattern PAYMENT =
       Pattern.compile(
           "hotel=(\\S+) reservation=(\\S+) amount=(\\S+) (\\S+)"
