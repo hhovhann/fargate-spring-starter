@@ -53,7 +53,7 @@ final class OwsMessages {
             xml(login.user()),
             xml(login.password()),
             now.toLocalDate(),
-            card == null ? "" : card.type() + " " + card.approvalCode(),
+            card == null ? "" : card.shown() + " " + card.approvalCode(),
             payment.amount().value().toPlainString(),
             xml(payment.hotel()),
             xml(payment.reservation()),

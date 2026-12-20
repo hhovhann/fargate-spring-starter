@@ -12,11 +12,14 @@
 | A payment goes to `/csh/v1/hotels/{hotel}/reservations/{reservation}/payments`, and 201 means posted | `postBillingPayment`, with `postingAmount` and `postingReference` | [API description](https://github.com/oracle/hospitality-api-docs/blob/main/rest-api-specs/property/v1/csh.json) |
 | Opera 5.6 takes a payment through its web service | `MakePayment` in Reservation Advanced, OWS 5.1 | [OWS](https://docs.oracle.com/cd/E90572_01/docs/Reservation%20Advanced%20Web%20Service%20Specifications.htm) |
 | The payment for Opera 5.6 names a kiosk, a user and a password | The header `OGHeader` with `Origin`, `UserName` and `UserPassword`. The cashier of the kiosk is taken when the user is no cashier | [OWS](https://docs.oracle.com/cd/E90572_01/docs/Reservation%20Advanced%20Web%20Service%20Specifications.htm) |
+| The card of a payment, without its number | `cardType`, `cardNumberLast4Digits` and `approvalCode` in `paymentCard` | [API description](https://github.com/oracle/hospitality-api-docs/blob/main/rest-api-specs/property/v1/csh.json) |
+| Opera 5.6 takes a payment without a card number | It has examples of `MakePayment` "without Credit Card Details" | [OWS](https://docs.oracle.com/cd/E90572_01/docs/Reservation%20Advanced%20Web%20Service%20Specifications.htm) |
 
 ## Our own assumption
 
 - How Opera answers a payment it already has. Oracle's list of answers has none for that. Our fake refuses it.
 - How Opera 5.6 answers a wrong login. Our fake answers with a failure, and takes nothing.
+- The remark about the card for Opera 5.6, such as `VISA **** 1234 A12345`. Oracle does not say how long it may be.
 - The exact XML of a booking from Opera 5.6. Our message is a short one of our own.
 
 ## Different in a real system

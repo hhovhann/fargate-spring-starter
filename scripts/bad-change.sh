@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 project=$PWD
 code=app/src/main/java/am/hhovhann/adapters
 DEMO="sql-injection key open-endpoint"
-MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database card-number lost-approval lost-login old-exception broken-tool"
+MORE="long-method old-library loose-workflow broken-terraform open-database old-image wrong-setting silent-alarm open-http unplanned-change forgotten-setting unchecked-database card-number long-last-four lost-approval lost-login old-exception broken-tool"
 failed=0
 work=$(mktemp -d)
 trap 'rm -rf "$work" 2>/dev/null || true' EXIT
@@ -108,6 +108,9 @@ change() {
     card-number)
       what="lets a card number in as an approval code" check=tests proof=refusesWhatCouldBeACardNumberOrAFakeLine
       replace "${code%/adapters}/core/Card.java" '{2,10}' '{2,19}' ;;
+    long-last-four)
+      what="lets more than the last four digits of a card in" check=tests proof=refusesAnythingButFourDigits
+      replace "${code%/adapters}/core/Card.java" '[0-9]{4}' '[0-9]{4,19}' ;;
     lost-approval)
       what="forgets to save the approval of the bank" check=tests proof=theHotelSeesTheCard
       replace "$code/database/JdbcPaymentStore.java" ': payment.card().approvalCode())' ': "LOST")' ;;

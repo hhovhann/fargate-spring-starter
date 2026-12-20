@@ -25,7 +25,7 @@ Nothing is created, nothing is paid, and nobody logs in to AWS.
 - **R9** The page names the cost of each part, with the date and the source of the price.
 - **R10** OCI stands beside AWS: which part does the same job there, and what differs.
 - **R11** It says what a real system adds: a private network, a second database, alarms that reach a person, the login to Opera,
-  and the link to the payment app.
+  and the link to the payment system.
 
 ## Accepted for now
 

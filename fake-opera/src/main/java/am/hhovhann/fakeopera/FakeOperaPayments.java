@@ -126,8 +126,10 @@ public final class FakeOperaPayments {
                 amount.path("currencyCode").asString());
     JsonNode card = criteria.path("paymentMethod").path("paymentCard");
     if (card.isObject()) {
-      payment +=
-          " " + card.path("cardType").asString() + " " + card.path("approvalCode").asString();
+      String lastFour = card.path("cardNumberLast4Digits").asString("");
+      payment += " " + card.path("cardType").asString();
+      payment += lastFour.isEmpty() ? "" : " " + lastFour;
+      payment += " " + card.path("approvalCode").asString();
     }
     return new Answer(post(payment, criteria.path("postingReference").asString()) ? 201 : 409, "");
   }

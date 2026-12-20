@@ -64,6 +64,8 @@ class LogMessageConsole implements MessageConsole {
             payment.hotel(),
             payment.reservation(),
             payment.amount(),
-            card == null ? "" : " card=%s approval=%s".formatted(card.type(), card.approvalCode()));
+            card == null
+                ? ""
+                : " card=%s approval=%s".formatted(card.shown(), card.approvalCode()));
   }
 }

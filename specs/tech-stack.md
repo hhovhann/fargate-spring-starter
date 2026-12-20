@@ -26,5 +26,6 @@ Adapters know the core. The core knows no adapter, no Spring and no Opera. A che
 
 - **$0:** no cloud resources. `terraform plan` is allowed, `terraform apply` is not, unless the mission changes.
 - **Private data:** no guest names, contact details, card numbers, keys or whole messages, neither printed nor stored.
+  The last four digits of a card may be: PCI DSS allows that.
 - **Public repository:** no company, product or customer names, and nothing from internal documents.
 - **Coding rules:** `CLAUDE.md`.

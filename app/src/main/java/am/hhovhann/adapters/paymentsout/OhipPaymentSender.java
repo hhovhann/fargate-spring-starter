@@ -1,6 +1,7 @@
 package am.hhovhann.adapters.paymentsout;
 
 import am.hhovhann.core.Amount;
+import am.hhovhann.core.Card;
 import am.hhovhann.core.CardType;
 import am.hhovhann.core.OperaVersion;
 import am.hhovhann.core.Payment;
@@ -53,13 +54,19 @@ class OhipPaymentSender implements PaymentSender {
     criteria.put("postingAmount", money);
     criteria.put("postingReference", payment.transactionId());
     if (payment.card() != null) {
-      Map<String, String> card =
-          Map.of(
-              "cardType", inOpera(payment.card().type()),
-              "approvalCode", payment.card().approvalCode());
-      criteria.put("paymentMethod", Map.of("paymentCard", card));
+      criteria.put("paymentMethod", Map.of("paymentCard", card(payment.card())));
     }
     return Map.of("criteria", criteria);
+  }
+
+  private static Map<String, String> card(Card card) {
+    Map<String, String> fields = new HashMap<>();
+    fields.put("cardType", inOpera(card.type()));
+    fields.put("approvalCode", card.approvalCode());
+    if (card.lastFour() != null) {
+      fields.put("cardNumberLast4Digits", card.lastFour());
+    }
+    return fields;
   }
 
   // The codes are from Oracle's public list.
