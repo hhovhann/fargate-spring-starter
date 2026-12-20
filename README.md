@@ -47,7 +47,8 @@ OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **
 ```
 
 The hotel sees with which card a guest has paid: its type, the last four digits and the approval of the bank. There is no
-field for a card number, and a field we do not know is refused.
+field for a card number, and a field we do not know is refused. An id that looks
+like a card number is refused as well.
 
 Everything is saved before it is confirmed. This shows it:
 
