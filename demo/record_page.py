@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Records what the real app writes, for the interactive page (docs/demo). Run: uv run --project demo python demo/record_page.py
-Stop the demo first. The crash comes from demo/real/crash.txt, which demo/real.sh makes."""
+Stop the demo first. The crash and the wrong password come from demo/real, which demo/real.sh makes."""
 import datetime
 import json
 import os
@@ -16,9 +16,9 @@ def firing():
         return [a["annotations"]["summary"] for a in json.load(answer)["data"]["alerts"] if a["state"] == "firing"]
 
 
-def pay(number, reservation, times=1):
+def pay(number, reservation, times=1, hotel="DEMO1"):
     for _ in range(times):
-        assert demo.call("POST", "/api/payments", "demo-key-payments", demo.payment(number, reservation)) == 202
+        assert demo.call("POST", "/api/payments", "demo-key-payments", demo.payment(number, reservation, hotel)) == 202
 
 
 def main():
@@ -37,13 +37,14 @@ def main():
         demo.wait_for(lambda: console.count("IN   OXI") == 1)
         out["old"] = [line for line in console.lines if "OXI" in line]
 
-        def part(number, reservation, times):
+        def part(number, reservation, times, hotel="DEMO1"):
             start = len(console.lines)
-            pay(number, reservation, times)
+            pay(number, reservation, times, hotel)
             demo.wait_for(lambda: console.count("OUT", reservation, "POSTED") == 1)
             return [line for line in console.lines[start:] if reservation in line or line.startswith("AUDIT accepted")]
         out["payment"], out["twice"] = part("P-1", "R-8001", 1), part("P-2", "R-8002", 2)
-        assert len(out["payment"]) == 3 and len(out["twice"]) == 4, out
+        out["kiosk"], out["wrong"] = part("P-4", "R-8004", 1, "DEMO2"), [line for line in demo.wrong_password() if line.startswith("OUT")]
+        assert len(out["payment"]) == 3 and len(out["twice"]) == 4 and len(out["kiosk"]) == 3 and len(out["wrong"]) == 2, out
 
         demo.compose("stop", "-t", "1", "fake-opera")
         demo.wait_for(lambda: "Nobody listens to Opera Cloud" in firing())
@@ -54,6 +55,17 @@ def main():
         demo.compose("start", "fake-opera")
         demo.wait_for(lambda: console.count("OUT", "R-8003", "POSTED") == 1 and not firing())
         out["back"] = [line for line in console.lines if "R-8003" in line and "POSTED" in line]
+
+        # The whole circle needs guests who pay: the simulated payment system starts again with them.
+        os.environ["GUEST_PAYS"] = "true"
+        since = len(console.lines)
+        demo.compose("up", "-d", "fake-opera")
+        booked = lambda: next((re.search(r"reservation=(\S+)", line).group(1) for line in console.lines[since:] if "IN   OHIP  event=NEW_RESERVATION" in line), None)
+        demo.wait_for(lambda: booked() is not None)
+        reservation = booked()
+        demo.wait_for(lambda: console.count("OUT  OHIP", f"reservation={reservation} ", "POSTED") == 1)
+        out["circle"] = [line for line in console.lines[since:] if re.search(rf"reservation={re.escape(reservation)}(\s|$)", line)]
+        assert len(out["circle"]) == 4, out["circle"]
 
         for name in ("before", "after"):
             block = next(b for b in re.split(r"^(?=before|after)", demo.real("crash.txt"), flags=re.M) if b.startswith(name))
