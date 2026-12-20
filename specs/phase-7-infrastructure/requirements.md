@@ -15,12 +15,12 @@ Nothing is created, nothing is paid, and nobody logs in to AWS.
 
 ## Load
 
-- **R7** One script sends many payments at once to two copies of the app: none is lost, none is on a bill twice.
+- **R7** One script sends many payments at once to six copies of the app: none is lost, none is on a bill twice.
   It shows how many a second this laptop takes, and says that AWS will differ.
 
 ## The explanation
 
-- **R8** One page with drawings: the way of a message, the steps from code to AWS, how it grows from 2 to 4 copies, and what
+- **R8** One page with drawings: the way of a message, the steps from code to AWS, how it grows from 2 to 6 copies, and what
   does not grow with it.
 - **R9** The page names the cost of each part, with the date and the source of the price.
 - **R10** OCI stands beside AWS: which part does the same job there, and what differs.

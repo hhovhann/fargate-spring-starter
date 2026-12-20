@@ -49,7 +49,7 @@ Terraform will perform the following actions:
   + resource "aws_appautoscaling_target" "app" {
       + arn                = (known after apply)
       + id                 = (known after apply)
-      + max_capacity       = 4
+      + max_capacity       = 6
       + min_capacity       = 2
       + region             = (known after apply)
       + resource_id        = "service/starter/app"

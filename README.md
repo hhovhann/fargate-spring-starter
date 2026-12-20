@@ -93,7 +93,7 @@ Stop everything with `docker compose --profile monitoring down -v`.
 again and counts the missing bookings. It does this with the version before the fix (git tag
 `before-crash-fix`), with this version, and with two copies where the second one takes over.
 
-**Many payments at once:** `scripts/load.sh` sends 2,000 payments to two copies of the app, every fifth one twice, and
+**Many payments at once:** `scripts/load.sh` sends 2,000 payments to six copies of the app, every fifth one twice, and
 counts: none lost, none on a bill twice. It can run beside the demo.
 
 **Tests:** `mvn verify` needs Java 25, Maven and Docker. Format the code with `mvn spotless:apply`.

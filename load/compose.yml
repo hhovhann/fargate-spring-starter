@@ -1,10 +1,10 @@
-# Added to docker-compose.yml by scripts/load.sh: two copies of the app, and no ports, so the demo can go on.
+# Added to docker-compose.yml by scripts/load.sh: several copies of the app, and no ports, so the demo can go on.
 services:
   mysql:
     ports: !reset []
   app:
     ports: !reset []
-    deploy: { replicas: 2 }
+    deploy: { replicas: "${COPIES:-6}" }
   load:
     image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
     profiles: [load]

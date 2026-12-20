@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Many payments at once to two copies of the app: none may be lost, none may be on a bill twice.
-# Usage: scripts/load.sh [payments]   (default 2000. It needs no ports, so the demo can keep running)
+# Many payments at once to several copies of the app: none may be lost, none may be on a bill twice.
+# Usage: scripts/load.sh [payments] [copies]   (default 2000 and 6. It needs no ports, so the demo can keep running)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PAYMENTS=${1:-2000} COMPOSE_PROJECT_NAME=starter-load PAUSE_MS=500
+export PAYMENTS=${1:-2000} COPIES=${2:-6} COMPOSE_PROJECT_NAME=starter-load PAUSE_MS=500
 compose() { docker compose -f docker-compose.yml -f load/compose.yml "$@"; }
 trap 'compose --profile load down -v --remove-orphans >/dev/null 2>&1 || true' EXIT
 failures=0
@@ -19,7 +19,7 @@ wait_until() { # what, seconds, command...
     sleep 1
   done
 }
-both_ready() { [ "$(compose logs app | grep -c 'Started StarterApplication')" = 2 ]; }
+all_ready() { [ "$(compose logs app | grep -c 'Started StarterApplication')" = "$COPIES" ]; }
 database() { compose exec -T mysql mysql -ustarter -pstarter starter -N -e "$1" 2>/dev/null; }
 nothing_waits() { [ "$(database "select count(*) from payment where state = 'PENDING'")" = 0 ]; }
 bills() { compose logs --no-log-prefix fake-opera | sed -n "s/.*payments on bills \\([0-9]*\\) different \\([0-9]*\\)/\\$1/p" | tail -1; }
@@ -27,8 +27,8 @@ all_on_bills() { [ "$(bills 1)" -ge "$PAYMENTS" ]; }
 printed() { compose logs --no-log-prefix ${2:-app} | grep -cF -- "$1" || true; }
 
 compose up -d --build --quiet-pull >/dev/null 2>&1
-wait_until "two copies of the app" 120 both_ready
-echo "$PAYMENTS payments, every fifth one sent twice, to two copies of the app"
+wait_until "$COPIES copies of the app" 180 all_ready
+echo "$PAYMENTS payments, every fifth one sent twice, to $COPIES copies of the app"
 start=$SECONDS
 result=$(compose --profile load run --rm --no-deps load 2>/dev/null | grep '^calls') || { echo "  FAIL  not every call was accepted: $result"; exit 1; }
 wait_until "every payment to be sent to Opera" 600 nothing_waits
@@ -46,5 +46,5 @@ for copy in $(compose ps -q app); do
   if [ "$taken" -gt 0 ]; then echo "  ok    one copy took $taken"; else echo "  FAIL  one copy took nothing"; failures=$((failures + 1)); fi
 done
 echo "This laptop took $persecond calls a second, 95 of 100 within $p95 ms. All were at Opera after $seconds seconds."
-echo "It shows that two copies work together. The speed on AWS will differ."
+echo "It shows that $COPIES copies work together. The speed on AWS will differ."
 [ "$failures" = 0 ] && echo "All checks passed"

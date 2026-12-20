@@ -46,7 +46,7 @@ run "what_would_be_created" {
     error_message = "An unhealthy release must go back by itself"
   }
   assert {
-    condition     = aws_appautoscaling_target.app.min_capacity == 2 && aws_appautoscaling_target.app.max_capacity == 4
-    error_message = "docs/aws.md says 2 to 4 copies"
+    condition     = aws_appautoscaling_target.app.min_capacity == 2 && aws_appautoscaling_target.app.max_capacity == 6
+    error_message = "docs/aws.md says 2 to 6 copies"
   }
 }
