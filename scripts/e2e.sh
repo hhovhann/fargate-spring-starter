@@ -53,10 +53,10 @@ post "broken XML is refused" 400 /opera/onprem/bookings text/xml "<broken"
 
 echo "Payments"
 post "a payment for a Cloud hotel is accepted" 202 /api/payments application/json @samples/payment-cloud.json
-wait_until "and posted through OHIP" 10 printed "OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA approval=A12345 result=POSTED"
+wait_until "and posted through OHIP" 10 printed "OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **** 1234 approval=A12345 result=POSTED"
 post "the same payment again is accepted" 202 /api/payments application/json @samples/payment-cloud.json
 post "a payment for a 5.6 hotel is accepted" 202 /api/payments application/json @samples/payment-onprem.json
-wait_until "and posted through OWS" 10 printed "OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR card=MASTERCARD approval=B67890 result=POSTED"
+wait_until "and posted through OWS" 10 printed "OUT  OWS   payment hotel=DEMO2 reservation=R-2001 amount=80.00 EUR card=MASTERCARD **** 5678 approval=B67890 result=POSTED"
 if [ "$(times 'approval=A12345 result=')" = 1 ]; then ok "the repeated payment was sent once"; else bad "the repeated payment was sent again"; fi
 post "a payment with a card number is refused" 400 /api/payments application/json \
   '{"transactionId":"T-3","hotel":"DEMO1","reservation":"R-1","amount":1,"currency":"EUR","cardNumber":"4111111111111111"}'

@@ -42,9 +42,12 @@ done
 ```
 IN   OHIP  event=UPDATE_RESERVATION hotel=DEMO1 reservation=R-1001
 IN   OXI   event=NEW_RESERVATION    hotel=DEMO2 reservation=R-2001
-IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA approval=A12345
-OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA approval=A12345 result=POSTED attempt=1
+IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **** 1234 approval=A12345
+OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **** 1234 approval=A12345 result=POSTED attempt=1
 ```
+
+The hotel sees with which card a guest has paid: its type, the last four digits and the approval of the bank. There is no
+field for a card number, and a field we do not know is refused.
 
 Everything is saved before it is confirmed. This shows it:
 
@@ -122,7 +125,7 @@ scripts/check.sh security     # only one
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twenty.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twenty-one.
 
 | Folder | What is in it |
 |---|---|

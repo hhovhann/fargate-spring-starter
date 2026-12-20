@@ -2,7 +2,7 @@
 
 **Goal:** the hotel sees on the bill with which kind of card a guest has paid, and can find the payment again at the bank.
 
-The payment app knows the card. It tells us two things about it, and we pass them on to Opera.
+The payment system knows the card. It tells us two things about it, and we pass them on to Opera.
 
 | Detail | Example | What it is for |
 |---|---|---|

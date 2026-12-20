@@ -1,5 +1,6 @@
 package am.hhovhann.adapters.web;
 
+import static am.hhovhann.PaymentCalls.card;
 import static am.hhovhann.PaymentCalls.payment;
 import static am.hhovhann.PaymentCalls.send;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,8 +38,6 @@ import org.springframework.test.context.DynamicPropertySource;
 @ExtendWith(OutputCaptureExtension.class)
 @DirtiesContext
 class PaymentApiTest extends IntegrationTest {
-
-  private static final String CARD = "4111111111111111";
 
   private static FakeOperaPayments opera;
 
@@ -78,46 +77,6 @@ class PaymentApiTest extends IntegrationTest {
     assertThat(output)
         .containsOnlyOnce("IN   PAY   " + details)
         .containsOnlyOnce("OUT  %-5s %s result=POSTED attempt=1".formatted(through, details));
-  }
-
-  // The details go through the database, because only saved payments are sent.
-  @ParameterizedTest(name = "[{index}] {0}, {1} is on the bill as {2}")
-  @CsvSource({
-    "DEMO1, VISA, Va A12345",
-    "DEMO1, MASTERCARD, Mc A12345",
-    "DEMO1, AMEX, Ax A12345",
-    "DEMO2, VISA, VISA A12345"
-  })
-  void theHotelSeesTheCard(String hotel, String type, String onTheBill, CapturedOutput output) {
-    assertThat(send(http(PAYMENTS), payment(transactionId, hotel, card(type, "A12345"))).status())
-        .isEqualTo(202);
-    forwarding.sendDue();
-
-    assertThat(posted()).singleElement().asString().contains(" " + onTheBill + " ");
-    assertThat(output).contains("card=" + type + " approval=A12345 result=POSTED");
-  }
-
-  @Test
-  void refusesTheSamePaymentWithAnotherApproval() {
-    send(http(PAYMENTS), payment(transactionId, "DEMO1", card("VISA", "A12345")));
-
-    assertThat(send(http(PAYMENTS), payment(transactionId, "DEMO1", card("VISA", "B99999"))))
-        .extracting(Answer::status)
-        .isEqualTo(409);
-  }
-
-  @Test
-  void saysWhichCardDetailIsWrongAndNeverRepeatsIt(CapturedOutput output) {
-    Answer answer = send(http(PAYMENTS), payment(transactionId, "DEMO1", card("VISA", CARD)));
-
-    assertThat(answer.status()).isEqualTo(400);
-    assertThat(answer.body()).contains("card.approvalCode").doesNotContain(CARD);
-    assertThat(output).doesNotContain(CARD, "IN   PAY");
-    assertThat(isStoredAnywhere(CARD)).isFalse();
-  }
-
-  private static String card(String type, String approvalCode) {
-    return ",\"card\":{\"type\":\"%s\",\"approvalCode\":\"%s\"}".formatted(type, approvalCode);
   }
 
   @Test
@@ -215,31 +174,6 @@ class PaymentApiTest extends IntegrationTest {
     assertThat(opera.attempts().stream().filter(id -> id.startsWith(transactionId)))
         .hasSize(20)
         .doesNotHaveDuplicates();
-  }
-
-  static Stream<Named<String>> cardData() {
-    return Stream.of(
-        named("card number", ",\"cardNumber\":\"" + CARD + "\""),
-        named("CVV", ",\"cvv\":\"" + CARD + "\""),
-        named("inside another field", ",\"card\":{\"number\":\"" + CARD + "\"}"),
-        named(
-            "next to good details",
-            card("VISA", "A1").replace("}", ",\"number\":\"" + CARD + "\"}")),
-        named("as the name of a field", ",\"" + CARD + "\":1"),
-        named("fake line as a name", ",\"x\\nOUT  OHIP  " + CARD + "\":1"));
-  }
-
-  @ParameterizedTest(name = "[{index}] {0}")
-  @MethodSource("cardData")
-  void refusesCardDataAndNeverRepeatsIt(String field, CapturedOutput output) {
-    Answer answer = send(http(PAYMENTS), payment(transactionId, "DEMO1", field));
-
-    assertThat(answer.status()).isEqualTo(400);
-    assertThat(answer.body())
-        .containsAnyOf("is not accepted", "is missing or not allowed")
-        .doesNotContain(CARD);
-    assertThat(output).contains("request refused field=").doesNotContain(CARD, "IN   PAY");
-    assertThat(isStoredAnywhere(CARD)).isFalse();
   }
 
   static Stream<Named<String>> badPayments() {

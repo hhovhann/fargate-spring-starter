@@ -31,8 +31,9 @@ class JdbcPaymentStore implements PaymentStore {
       jdbc.sql(
               """
               insert into payment (transaction_id, hotel, reservation, amount, currency,
-                card_type, approval_code)
-              values (:id, :hotel, :reservation, :amount, :currency, :cardType, :approvalCode)\
+                card_type, approval_code, card_last_four)
+              values (:id, :hotel, :reservation, :amount, :currency,
+                :cardType, :approvalCode, :lastFour)\
               """)
           .param("id", payment.transactionId())
           .param("hotel", payment.hotel())
@@ -41,6 +42,7 @@ class JdbcPaymentStore implements PaymentStore {
           .param("currency", payment.amount().currency().getCurrencyCode())
           .param("cardType", payment.card() == null ? null : payment.card().type().name())
           .param("approvalCode", payment.card() == null ? null : payment.card().approvalCode())
+          .param("lastFour", payment.card() == null ? null : payment.card().lastFour())
           .update();
       return Saved.NEW;
     } catch (DuplicateKeyException e) {
@@ -112,7 +114,12 @@ class JdbcPaymentStore implements PaymentStore {
         Amount.of(row.getBigDecimal("amount").stripTrailingZeros(), row.getString("currency"));
     String type = row.getString("card_type");
     Card card =
-        type == null ? null : new Card(CardType.valueOf(type), row.getString("approval_code"));
+        type == null
+            ? null
+            : new Card(
+                CardType.valueOf(type),
+                row.getString("approval_code"),
+                row.getString("card_last_four"));
     return new Payment(
         row.getString("transaction_id"),
         row.getString("hotel"),

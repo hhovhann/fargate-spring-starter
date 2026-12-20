@@ -17,6 +17,14 @@ public final class PaymentCalls {
         .formatted(transactionId, hotel, more);
   }
 
+  public static String card(String type, String approvalCode) {
+    return ",\"card\":{\"type\":\"%s\",\"approvalCode\":\"%s\"}".formatted(type, approvalCode);
+  }
+
+  public static String card(String type, String approvalCode, String lastFour) {
+    return card(type, approvalCode).replace("}", ",\"lastFour\":\"" + lastFour + "\"}");
+  }
+
   public static Answer send(RestClient http, String json) {
     return http.post()
         .uri("/api/payments")

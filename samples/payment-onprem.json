@@ -4,5 +4,5 @@
   "reservation": "R-2001",
   "amount": 80.00,
   "currency": "EUR",
-  "card": { "type": "MASTERCARD", "approvalCode": "B67890" }
+  "card": { "type": "MASTERCARD", "lastFour": "5678", "approvalCode": "B67890" }
 }

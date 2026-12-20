@@ -12,13 +12,14 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 - [ ] **7. Infrastructure to show:** Terraform for AWS checked, the steps to deploy explained, how to scale and secure the real system, OCI compared beside it. Nothing is created. [Spec](phase-7-infrastructure/requirements.md)
 - [ ] **8. Card details:** the bill shows with which card a guest has paid, without the number. [Spec](phase-8-card-details/requirements.md)
 - [ ] **9. Kiosk login:** Opera 5.6 takes our payments only with the name of a kiosk, a user and a password. [Spec](phase-9-kiosk-login/requirements.md)
-- [ ] **10. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
+- [ ] **10. The last four digits:** the hotel sees which card it was, as `**** 1234`. [Spec](phase-10-last-four-digits/requirements.md)
+- [ ] **11. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
 
 ## Explained in the demo, not built
 
 - Bookings that arrive as files. [Notes](backlog/booking-files.md)
 - Reports by email, a data hub, a kiosk, and messages to the guest. [Notes](backlog/more-ways-in.md)
-- Moving one hotel at a time from an old system.
+- Moving one hotel at a time from an old system. [Steps](../docs/next-steps.md)
 
 ## Later, only if needed
 
