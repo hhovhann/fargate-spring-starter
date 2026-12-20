@@ -3,7 +3,8 @@
 # Usage: scripts/kiosk.sh [--no-build]   (stop the demo first, it uses the same ports)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export COMPOSE_PROJECT_NAME=starter-kiosk PAUSE_MS=500
+# No guest pays meanwhile: the bill has to show only the payment we send.
+export COMPOSE_PROJECT_NAME=starter-kiosk PAUSE_MS=500 GUEST_PAYS=false
 APP=http://127.0.0.1:8080
 work=$(mktemp -d)
 result=0
