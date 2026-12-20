@@ -1,0 +1,15 @@
+2000 payments, every fifth one sent twice, to 6 copies of the app
+  ok    calls accepted: 2400
+  ok    payments saved as posted: 2000
+  ok    payments sent to Opera: 2000
+  ok    payments on the bills: 2000
+  ok    different payments on the bills: 2000
+  ok    one copy took 395
+  ok    one copy took 317
+  ok    one copy took 355
+  ok    one copy took 314
+  ok    one copy took 208
+  ok    one copy took 411
+This laptop took 1505 calls a second, 95 of 100 within 28 ms. All were at Opera after 4 seconds.
+It shows that 6 copies work together. The speed on AWS will differ.
+All checks passed

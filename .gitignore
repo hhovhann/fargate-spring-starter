@@ -11,3 +11,8 @@ private/
 .tcl-lsp/
 .DS_Store
 .env
+
+# The video is too large for the repository
+demo/out/
+demo/.venv/
+__pycache__/

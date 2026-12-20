@@ -135,7 +135,14 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 | `monitoring/` | The alarms with their tests, and the page |
 | `load/` | The load test |
 | `infra/` | Terraform for AWS, never created |
-| `docs/` | What it would look like on AWS, and [all ways in and out](docs/ways-in-and-out.md) |
+| `docs/` | What it would look like on AWS, [all ways in and out](docs/ways-in-and-out.md), and the interactive page |
+| `demo/` | Makes the video and the lines of the page |
+
+## The video and the interactive page
+
+- `docs/demo/index.html` lets you follow a message step by step. It replays lines that the real app wrote.
+- `demo/make_video.py` records the video. The voice reads [the script](specs/phase-11-demo/script.md), and every sentence is
+  compared with the screen. `demo/real.sh` makes the long runs before, and `demo/record_page.py` the lines of the page.
 
 ## AWS
 

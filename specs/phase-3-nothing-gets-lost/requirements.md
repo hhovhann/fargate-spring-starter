@@ -26,5 +26,5 @@
 
 - Until the very first booking is saved there is no position to continue from. If saving that one fails, it is not sent again.
 - Opera Cloud keeps events for 7 days. If we are down longer, older ones are gone.
-- If Opera 5.6 does not send a booking again after an error, we never hear of it. How the real one behaves is not confirmed.
+- After an error Opera 5.6 sends a booking again, according to [Oracle](../backlog/opera-facts.md). Not tried with a real one.
 - If the app dies after Opera took a payment and before we saved that, the payment is sent again. Opera has to refuse the second one, as the fake does.

@@ -73,10 +73,11 @@ keys() {
   tool "$GITLEAKS" -v "$PWD/.git:/repo/.git:ro" -w /repo -- git --config /src/.gitleaks.toml --no-banner --redact --verbose --ignore-gitleaks-allow .
 }
 # Only Maven knows the version of every library, so it writes the list. From the pom alone the scanner skips most.
+# The Python libraries of the demo have their own list.
 libraries() {
   maven libraries -q org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom \
     -DoutputFormat=json -DoutputName=libraries.cdx &&
-    tool "$OSV" -v "$work/libraries/target:/list:ro" -- scan source --config osv-scanner.toml -L /list/libraries.cdx.json
+    tool "$OSV" -v "$work/libraries/target:/list:ro" -- scan source --config osv-scanner.toml -L /list/libraries.cdx.json -L demo/uv.lock
 }
 workflows() { tool "$ZIZMOR" -- --offline --no-progress .github/workflows; }
 

@@ -23,6 +23,19 @@ flowchart TB
   A2 -->|payments| O5
 ```
 
+**Why two copies?** A copy is the same app, started twice. They are like two people at one reception desk with one guest
+book: if one is ill, the other one goes on, and when it is busy, they share the work.
+
+| | Copy 1 | Copy 2 |
+|---|---|---|
+| Takes payments | Yes | Yes |
+| Sends payments to Opera | Yes | Yes |
+| Listens to Opera Cloud | **Yes** | No, it waits for its turn |
+
+Both have the listener inside, but Oracle allows only one connection at a time. So they agree through a note in the
+database: "copy 1 is listening". Copy 1 renews the note every few seconds. If it dies, the note runs out after 30 seconds,
+and copy 2 takes over at the last saved booking. `scripts/crash.sh takeover` tries exactly that.
+
 | Part | What it does | Name on AWS |
 |---|---|---|
 | Copies of the app | Run our Docker image. Nobody looks after a server | ECS Fargate |
