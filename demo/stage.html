@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hotel payments pilot</title>
+<style>
+  :root { --ink:#e8ecf8; --dim:#a9b4d0; --line:#33406b; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --violet:#8b5cf6 }
+  * { box-sizing:border-box }
+  body { margin:0; height:624px; overflow:hidden; color:var(--ink); font:18px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:radial-gradient(1100px 620px at 18% 8%,#1d2b62 0%,#0b1124 55%,#060912 100%) }
+  section { display:none; height:624px; padding:34px 60px }
+  section.on { display:block }
+  h1 { margin:0; font-size:54px; letter-spacing:-.02em }
+  h2 { margin:0 0 20px; font-size:32px }
+  .kick { font-size:13px; letter-spacing:.16em; font-weight:700; color:#8ea0d6; margin-bottom:10px }
+  .sub { font-size:22px; color:#b8c3e2; max-width:860px }
+  .middle { display:grid; align-content:center; height:100% }
+  [data-r] { opacity:.12; transition:opacity .6s, transform .6s, box-shadow .6s; transform:translateY(8px) }
+  [data-r].on { opacity:1; transform:none }
+  .chips { display:flex; gap:16px; margin-top:34px }
+  .chip { padding:14px 22px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.06); font-size:20px }
+  .chip small { display:block; color:var(--dim); font-size:14px }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+  .card { padding:26px 28px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.05); min-height:190px }
+  .card b { display:block; font-size:27px; margin:4px 0 8px } .card small { color:#8ea0d6; font-weight:700; letter-spacing:.08em }
+  .card span { color:var(--dim) }
+  svg text { fill:var(--ink); font-family:inherit; text-anchor:middle }
+  svg .box { fill:#16204a; stroke:#4b5fa8; stroke-width:2 } svg .small { font-size:15px; fill:var(--dim) } svg .name { font-size:20px; font-weight:700 }
+  svg .wire { stroke:#6d7fb3; stroke-width:3; fill:none; stroke-dasharray:8 7; animation:flow 1s linear infinite }
+  @keyframes flow { to { stroke-dashoffset:-15 } }
+  svg [data-r] { transform:none; opacity:0 } svg [data-r].on { opacity:1 } svg .aws { font-size:13.5px; fill:#fcd34d; font-weight:600 }
+  .con { height:100%; border-radius:16px; border:1px solid var(--line); background:#070b18; overflow:hidden; display:flex; flex-direction:column }
+  .con header { padding:10px 18px; font:700 13px/1.4 -apple-system,"Segoe UI",sans-serif; color:#8ea0d6; background:#0f1731; letter-spacing:.04em }
+  .con pre { margin:0; padding:16px 20px; flex:1; overflow:hidden; font:15.5px/1.62 ui-monospace,Menlo,monospace; white-space:pre-wrap; display:flex; flex-direction:column; justify-content:flex-end }
+  .con pre.top { justify-content:flex-start }
+  .in { color:#7dd3fc } .out { color:#86efac } .bad { color:#fca5a5 } .ok { color:#86efac } .cmd { color:#fde68a } .plain { color:#cbd5e1 }
+  .two { display:grid; grid-template-columns:400px 1fr; gap:26px; height:556px }
+  .why div { padding:15px 18px; margin-bottom:12px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:18px }
+  .why small { display:block; color:#8ea0d6; font-weight:700; font-size:13px; letter-spacing:.06em }
+  .stops { columns:2; column-gap:26px; font-size:15.5px }
+  .stops div { break-inside:avoid; display:flex; justify-content:space-between; gap:12px; padding:7px 14px; margin-bottom:6px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid var(--line) }
+  .stops b { color:#86efac; white-space:nowrap; font-size:14.5px }
+  .sides { display:grid; grid-template-columns:1fr 1fr; gap:28px } .sides li { margin:11px 0; font-size:20px } .sides ul { margin:0; padding-left:22px }
+  .url { display:inline-block; margin-top:26px; padding:14px 22px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.07); font:600 23px ui-monospace,Menlo,monospace }
+  .plan { font:14px/1.5 ui-monospace,Menlo,monospace; color:#cbd5e1; columns:2; column-gap:18px }
+  .plan div { white-space:nowrap; overflow:hidden; text-overflow:clip }
+  .way { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  .way div { display:grid; grid-template-columns:64px 1fr; align-items:center; gap:18px; padding:20px 22px; border-radius:18px; border:2px solid var(--line); background:rgba(255,255,255,.04); opacity:0; transition:all .5s }
+  .way div.on { opacity:1 } .way div.past { opacity:.45 } .way div.now { border-color:var(--amber); background:#3b2606; box-shadow:0 0 0 4px rgba(245,158,11,.22) }
+  .way i { font:800 30px/60px inherit; font-style:normal; width:60px; height:60px; border-radius:50%; text-align:center; background:#1e3a8a; font-size:27px; font-weight:800; line-height:60px }
+  .way div.now i { background:var(--amber); color:#1c1917 } .way div.past i { background:#14532d }
+  .way b { display:block; font-size:24px } .way small { color:var(--dim); font-size:16px }
+  .pipe { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-top:26px }
+  .pipe div { position:relative; padding:20px 10px; min-height:150px; text-align:center; border-radius:16px; border:2px solid var(--line); background:rgba(255,255,255,.04); transition:all .4s }
+  .pipe b { display:block; font-size:20px; margin-top:8px } .pipe i { display:inline-block; width:48px; height:48px; border-radius:50%; background:#1e3a8a; font-style:normal; font-weight:800; font-size:22px; line-height:48px }
+  .pipe div.now { border-color:var(--amber); box-shadow:0 0 0 4px rgba(245,158,11,.22) } .pipe div.now i { background:var(--amber); color:#1c1917 }
+  .pipe div.ok { border-color:var(--green) } .pipe div.ok i { background:#15803d }
+  .ask { margin-top:30px; padding:22px 26px; min-height:128px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:23px } .ask small { display:block; color:#8ea0d6; font-size:15px; font-weight:700; letter-spacing:.06em; margin-bottom:6px }
+</style>
+</head>
+<body>
+
+<section id="hello"><div class="middle">
+  <div class="kick">A SMALL PILOT, BUILT FROM ZERO</div>
+  <h1>Hotel bookings and payments</h1>
+  <p class="sub">One small app between two hotel systems and a payment system.</p>
+  <div class="chips">
+    <div class="chip" data-r="1"><small>Ideas and decisions</small>The owner of this project</div>
+    <div class="chip" data-r="2"><small>Code</small>Claude, an AI assistant</div>
+  </div>
+</div></section>
+
+<section id="agenda"><h2>Our way</h2><div class="way" id="way"></div></section>
+
+<section id="map"><svg viewBox="0 0 1160 556" width="1160" height="556">
+  <g><rect class="box" x="20" y="60" width="270" height="130" rx="18"/><text class="name" x="155" y="115">Opera in the cloud</text><text class="small" x="155" y="145">hotels that have moved</text></g>
+  <g><rect class="box" x="20" y="366" width="270" height="130" rx="18"/><text class="name" x="155" y="421">Opera 5.6</text><text class="small" x="155" y="451">in the hotel's own building</text></g>
+  <g><rect class="box" x="870" y="213" width="270" height="130" rx="18"/><text class="name" x="1005" y="268">Payment system</text><text class="small" x="1005" y="298">here the guest pays</text></g>
+  <path id="w1" class="wire" d="M290 125 C400 125 400 250 455 262"/><path id="w2" class="wire" d="M290 431 C400 431 400 306 455 294"/><path id="w3" class="wire" d="M870 278 L705 278"/>
+  <g id="question"><circle cx="580" cy="278" r="78" fill="#2a1630" stroke="#f472b6" stroke-width="3"/><text x="580" y="303" style="font-size:72px;font-weight:800;fill:#f9a8d4">?</text></g>
+  <g data-r="app"><rect x="455" y="168" width="250" height="220" rx="22" fill="#123524" stroke="#22c55e" stroke-width="3"/>
+    <text class="name" x="580" y="205" style="font-size:22px">One small app</text></g>
+  <g data-r="save"><rect x="475" y="218" width="210" height="36" rx="9" fill="#14532d"/><text x="580" y="242" style="font-size:17px">1. checks and saves</text></g>
+  <g data-r="choose"><rect x="475" y="260" width="210" height="36" rx="9" fill="#14532d"/><text x="580" y="284" style="font-size:17px">2. finds the right Opera</text></g>
+  <g data-r="words"><rect x="475" y="302" width="210" height="36" rx="9" fill="#14532d"/><text x="580" y="326" style="font-size:17px">3. translates the card</text></g>
+  <g data-r="send"><rect x="475" y="344" width="210" height="36" rx="9" fill="#14532d"/><text x="580" y="368" style="font-size:17px">4. sends it back</text></g>
+  <g data-r="line"><text x="155" y="44" style="font-size:17px;fill:#7dd3fc;font-weight:600">a line that is always open</text></g>
+  <g data-r="calls"><text x="155" y="528" style="font-size:17px;fill:#7dd3fc;font-weight:600">sends a message for each booking</text></g>
+  <g data-r="secure"><text x="1005" y="196" style="font-size:17px;fill:#86efac;font-weight:600">secure: only it knows the card</text></g>
+  <g data-r="two"><rect x="870" y="362" width="270" height="92" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="2"/><text x="1005" y="391" style="font-size:16.5px">payment: 120.00 EUR</text><text x="1005" y="415" style="font-size:16.5px">card: Visa **** 1234</text><text x="1005" y="439" style="font-size:16.5px">approval: A12345</text></g>
+  <g data-r="never"><text x="1005" y="486" style="font-size:17px;fill:#fca5a5;font-weight:600">never the card number</text></g>
+  <g id="dots"></g>
+</svg></section>
+
+<section id="stack"><h2>Well known, free tools</h2><div class="cards">
+  <div class="card" data-r="1"><small>THE APP</small><b>Java and Spring</b><span>Used by many companies for this kind of work</span></div>
+  <div class="card" data-r="2"><small>THE MEMORY</small><b>MySQL</b><span>A database that keeps every booking and payment</span></div>
+  <div class="card" data-r="3"><small>STARTS ANYWHERE</small><b>Docker</b><span>The same package on a laptop and in a cloud</span></div>
+  <div class="card" data-r="4"><small>CHECKS EVERY CHANGE</small><b>GitHub</b><span>The project is public, and so are its checks</span></div>
+</div></section>
+
+<section id="console"><div class="con"><header id="con-title"></header><pre id="con"></pre></div></section>
+
+<section id="problem"><h2 id="p-title"></h2><div class="two">
+  <div class="why" id="p-why"></div>
+  <div class="con" style="height:500px"><header id="p-con-title"></header><pre id="p-con" class="top"></pre></div>
+</div></section>
+
+<section id="stops"><h2 id="s-title"></h2><div class="stops" id="s-list"></div></section>
+
+<section id="aws"><svg viewBox="0 0 1160 556" width="1160" height="556">
+  <rect x="250" y="20" width="560" height="516" rx="24" fill="rgba(245,158,11,.06)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8"/><text x="530" y="52" style="font-size:18px;font-weight:700;fill:#fcd34d">AWS</text>
+  <g><rect class="box" x="14" y="150" width="186" height="80" rx="14"/><text class="name" x="107" y="196" style="font-size:18px">Payment system</text></g>
+  <g><rect class="box" x="14" y="300" width="186" height="80" rx="14"/><text class="name" x="107" y="346" style="font-size:18px">Opera</text></g>
+  <g data-r="door"><path class="wire" d="M200 190 L285 250"/><path class="wire" d="M200 340 L285 285"/><rect x="285" y="215" width="150" height="104" rx="14" fill="#1e3a8a" stroke="#60a5fa" stroke-width="3"/><text class="name" x="360" y="262" style="font-size:18px">Load balancer</text><text class="small" x="360" y="285">the only door</text><text class="aws" x="360" y="307">AWS: ALB</text></g>
+  <g data-r="copies"><path class="wire" d="M435 250 L480 100"/><path class="wire" d="M435 262 L480 168"/><rect x="480" y="70" width="140" height="58" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="3"/><text x="550" y="94" style="font-size:16.5px;font-weight:700">App, copy 1</text><rect x="480" y="138" width="140" height="58" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="3"/><text x="550" y="162" style="font-size:16.5px;font-weight:700">App, copy 2</text></g>
+  <g data-r="more"><rect x="480" y="206" width="140" height="58" rx="12" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 6"/><text x="550" y="241" style="font-size:16.5px;font-weight:500">copy 3</text><rect x="480" y="274" width="140" height="58" rx="12" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 6"/><text x="550" y="309" style="font-size:16.5px;font-weight:500">copy 4</text><rect x="480" y="342" width="140" height="58" rx="12" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 6"/><text x="550" y="377" style="font-size:16.5px;font-weight:500">copy 5</text><rect x="480" y="410" width="140" height="58" rx="12" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 6"/><text x="550" y="445" style="font-size:16.5px;font-weight:500">copy 6</text></g>
+  <g data-r="listens"><rect x="487" y="100" width="126" height="22" rx="7" fill="#fcd34d"/><text x="550" y="116" style="font-size:13px;font-weight:700;fill:#1c1917">listens to Opera</text></g>
+  <g data-r="waits"><rect x="487" y="168" width="126" height="22" rx="7" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="5 4"/><text x="550" y="184" style="font-size:12.5px;font-weight:600">ready to take over</text></g>
+  <g data-r="fargate"><rect x="466" y="60" width="168" height="424" rx="18" fill="none" stroke="#fcd34d" stroke-width="3"/><text class="aws" x="550" y="508" style="font-size:17px">AWS: Fargate</text></g>
+  <g data-r="db"><path class="wire" d="M620 100 L665 235"/><path class="wire" d="M620 168 L665 255"/><rect x="665" y="200" width="126" height="120" rx="14" fill="#4c1d95" stroke="#a78bfa" stroke-width="3"/><text class="name" x="728" y="250" style="font-size:18px">Database</text><text class="small" x="728" y="276">closed to the</text><text class="small" x="728" y="294">outside</text><text class="aws" x="728" y="313">AWS: RDS</text></g>
+  <g data-r="free"><rect x="845" y="30" width="300" height="92" rx="16" fill="#052e16" stroke="#22c55e" stroke-width="3"/><text x="995" y="70" style="font-size:22px;font-weight:700">Nothing created</text><text x="995" y="100" style="font-size:18px;fill:#86efac">nothing paid, no login</text></g>
+  <g data-r="plan"><rect x="845" y="142" width="300" height="250" rx="16" fill="#0f1731" stroke="#4b5fa8" stroke-width="2"/><text id="plan-title" x="995" y="172" style="font-size:17px;font-weight:700"></text>
+    <foreignObject x="858" y="184" width="276" height="200"><div xmlns="http://www.w3.org/1999/xhtml" id="plan-list" style="font:12.5px/1.52 ui-monospace,Menlo,monospace;color:#cbd5e1;height:200px;overflow:hidden"></div></foreignObject></g>
+  <g data-r="cost"><rect x="845" y="412" width="300" height="122" rx="16" fill="#422006" stroke="#f59e0b" stroke-width="3"/><text id="cost" x="995" y="468" style="font-size:36px;font-weight:800"></text><text x="995" y="504" style="font-size:16px;fill:#fcd34d">a month, if somebody created it</text></g>
+</svg></section>
+
+<section id="pipeline"><h2>Six checks for every change</h2><div class="pipe" id="pipe"></div><div class="ask"><small id="ask-name"></small><span id="ask"></span></div></section>
+
+<section id="release"><h2>The release</h2><svg viewBox="0 0 1160 480" width="1160" height="480">
+  <g data-r="package"><rect x="10" y="165" width="220" height="130" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/><text class="name" x="120" y="222">The package</text><text class="small" x="120" y="252">all six checks are green</text></g>
+  <g data-r="person"><path class="wire" d="M230 230 L300 230"/><rect x="300" y="165" width="220" height="130" rx="18" fill="#422006" stroke="#f59e0b" stroke-width="3"/><text class="name" x="410" y="222">A person</text><text class="small" x="410" y="252">looks at it and says yes</text></g>
+  <g data-r="old"><rect x="640" y="40" width="510" height="150" rx="18" fill="none" stroke="#6d7fb3" stroke-width="2" stroke-dasharray="8 6"/><text x="895" y="70" style="font-size:17px;font-weight:700">The old version</text><rect class="box" x="690" y="88" width="190" height="80" rx="12"/><text x="785" y="135" style="font-size:17px">copy 1</text><rect class="box" x="910" y="88" width="190" height="80" rx="12"/><text x="1005" y="135" style="font-size:17px">copy 2</text></g>
+  <g data-r="new"><path class="wire" d="M520 230 C580 230 580 330 640 330"/><rect x="640" y="250" width="510" height="150" rx="18" fill="none" stroke="#22c55e" stroke-width="3"/><text x="895" y="280" style="font-size:17px;font-weight:700">The new version, beside it</text><rect x="690" y="298" width="190" height="80" rx="12" fill="#14532d"/><text x="785" y="345" style="font-size:17px">copy 1</text><rect x="910" y="298" width="190" height="80" rx="12" fill="#14532d"/><text x="1005" y="345" style="font-size:17px">copy 2</text></g>
+  <g data-r="healthy"><text x="895" y="222" style="font-size:18px;font-weight:700;fill:#86efac">healthy? the old one stops</text></g>
+  <g data-r="back"><text x="895" y="432" style="font-size:18px;font-weight:700;fill:#fca5a5">not healthy? the old version stays</text></g>
+  <g data-r="off"><rect x="10" y="360" width="510" height="84" rx="16" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="265" y="396" style="font-size:18px;font-weight:700">Written and switched off</text><text class="small" x="265" y="424">nothing runs in a cloud</text></g>
+</svg></section>
+
+<section id="next"><h2>Ideas, not built</h2><div class="cards" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="card" data-r="1"><small>BOOKINGS IN</small><b>Files</b><span>Reports from an older hotel system. Saved first, then moved away</span></div>
+  <div class="card" data-r="1"><small>BOOKINGS IN</small><b>Email</b><span>The same reports as an attachment, only from known senders</span></div>
+  <div class="card" data-r="2"><small>MESSAGES OUT</small><b>Email, WhatsApp</b><span>The payment link for the guest, if the guest agrees</span></div>
+</div><p class="sub" data-r="3" style="margin-top:34px">Each way in ends at the same place: a booking is saved once, whoever brings it.</p></section>
+
+<section id="honest"><h2>What is real, and what is not</h2><div class="sides">
+  <div class="card" data-r="1"><small>SHOWN HERE</small><ul><li>The app, the tests and the checks are real</li><li data-r="2">Opera is simulated, after the public documentation of Oracle</li><li data-r="3">A few details are our own guess</li></ul></div>
+  <div class="card" data-r="4"><small>A REAL SYSTEM ADDS</small><ul><li>A login to Opera Cloud</li><li>A private network</li><li>A second database</li></ul></div>
+</div></section>
+
+<section id="bye"><div class="middle">
+  <div class="kick">FROM AN IDEA TO A CHECKED RELEASE</div>
+  <h1>Small steps that anybody can read</h1>
+  <p class="sub">The code, the specs and an interactive version:</p>
+  <div><span class="url">github.com/hhovhann/fargate-spring-starter</span></div>
+  <p class="sub" data-r="1" style="margin-top:34px">Ideas and decisions: the owner. Code: Claude. Opera is simulated, and nothing runs in a cloud.</p>
+</div></section>
+
+<script>
+  const $ = id => document.getElementById(id);
+  window.stage = {
+    show(id, live) {
+      document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+      if (live) document.body.dataset.live = live; else delete document.body.dataset.live;
+    },
+    on(...names) { names.forEach(n => document.querySelectorAll(`section.on [data-r="${n}"]`).forEach(e => e.classList.add('on'))); },
+    text(id, text) { $(id).textContent = text; },
+    clear(id) { $(id).replaceChildren(); },
+    line(id, text, kind) { // a console keeps what fits
+      const d = document.createElement('div'); d.className = kind || 'plain'; d.textContent = text || ' '; $(id).appendChild(d);
+      while ($(id).scrollHeight > $(id).clientHeight + 1 && $(id).children.length > 1) $(id).firstChild.remove();
+    },
+    agenda(points) {
+      $('way').replaceChildren(...points.map(([title, sub], n) => { const d = document.createElement('div'); d.innerHTML = `<i>${n + 1}</i><span><b>${title}</b><small>${sub}</small></span>`; return d; }));
+    },
+    point(n) { $('way').children[n - 1].classList.add('on'); },
+    part(now) { [...$('way').children].forEach((d, n) => { d.className = 'on' + (n + 1 < now ? ' past' : n + 1 === now ? ' now' : ''); if (n + 1 < now) d.querySelector('i').textContent = '✓'; }); },
+    checks(names) { $('pipe').replaceChildren(...names.map((name, n) => { const d = document.createElement('div'); d.innerHTML = `<i>${n + 1}</i><b>${name}</b>`; return d; })); },
+    check(now, ask) {
+      [...$('pipe').children].forEach((d, n) => { d.className = n + 1 < now ? 'ok' : n + 1 === now ? 'now' : ''; if (n + 1 < now) d.querySelector('i').textContent = '✓'; });
+      $('ask-name').textContent = ask ? $('pipe').children[now - 1].querySelector('b').textContent.toUpperCase() : ''; $('ask').textContent = ask || '';
+    },
+    why(label, text) {
+      const d = document.createElement('div'), s = document.createElement('small'); s.textContent = label; d.append(s, text); $('p-why').appendChild(d);
+    },
+    stop(what, check) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = 'stopped by ' + check; d.append(what, b); $('s-list').appendChild(d); },
+    app() { $('question').style.display = 'none'; this.on('app'); },
+    travel(path, color, label, back) { // a message moves along one of the arrows
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), p = $(path), total = p.getTotalLength();
+      g.innerHTML = `<circle r="13" fill="${color}"/><text y="-22" style="font-size:16px;font-weight:700">${label}</text>`; const first = p.getPointAtLength(back ? total : 0); g.setAttribute('transform', `translate(${first.x} ${first.y})`); $('dots').appendChild(g);
+      const start = performance.now();
+      const step = now => { const t = Math.min((now - start) / 1500, 1), at = p.getPointAtLength(total * (back ? 1 - t : t));
+        g.setAttribute('transform', `translate(${at.x} ${at.y})`); if (t < 1) requestAnimationFrame(step); else setTimeout(() => g.remove(), 500); };
+      requestAnimationFrame(step);
+    },
+  };
+</script>
+</body>
+</html>

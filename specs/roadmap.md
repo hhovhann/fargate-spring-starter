@@ -7,13 +7,13 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 - [x] **2. Payments printed:** a payment result comes in and goes to the right fake Opera. Both are printed. [Spec](phase-2-payments-printed/requirements.md)
 - [x] **3. Nothing gets lost:** messages are saved first. We crash the app before and after the fix, and compare. [Spec](phase-3-nothing-gets-lost/requirements.md)
 - [x] **4. Protected API:** API keys and Swagger. [Spec](phase-4-protected-api/requirements.md)
-- [ ] **5. Pipeline:** all checks in one script and on GitHub, and one bad change that gets stopped. The deploy step is written but switched off. [Spec](phase-5-pipeline/requirements.md)
-- [ ] **6. Monitoring:** one page shows whether bookings and payments flow, and turns red when they don't. [Spec](phase-6-monitoring/requirements.md)
-- [ ] **7. Infrastructure to show:** Terraform for AWS checked, the steps to deploy explained, how to scale and secure the real system, OCI compared beside it. Nothing is created. [Spec](phase-7-infrastructure/requirements.md)
-- [ ] **8. Card details:** the bill shows with which card a guest has paid, without the number. [Spec](phase-8-card-details/requirements.md)
-- [ ] **9. Kiosk login:** Opera 5.6 takes our payments only with the name of a kiosk, a user and a password. [Spec](phase-9-kiosk-login/requirements.md)
-- [ ] **10. The last four digits:** the hotel sees which card it was, as `**** 1234`. [Spec](phase-10-last-four-digits/requirements.md)
-- [ ] **11. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
+- [x] **5. Pipeline:** all checks in one script and on GitHub, and one bad change that gets stopped. The deploy step is written but switched off. [Spec](phase-5-pipeline/requirements.md)
+- [x] **6. Monitoring:** one page shows whether bookings and payments flow, and turns red when they don't. [Spec](phase-6-monitoring/requirements.md)
+- [x] **7. Infrastructure to show:** Terraform for AWS checked, the steps to deploy explained, how to scale and secure the real system, OCI compared beside it. Nothing is created. [Spec](phase-7-infrastructure/requirements.md)
+- [x] **8. Card details:** the bill shows with which card a guest has paid, without the number. [Spec](phase-8-card-details/requirements.md)
+- [x] **9. Kiosk login:** Opera 5.6 takes our payments only with the name of a kiosk, a user and a password. [Spec](phase-9-kiosk-login/requirements.md)
+- [x] **10. The last four digits:** the hotel sees which card it was, as `**** 1234`. [Spec](phase-10-last-four-digits/requirements.md)
+- [x] **11. Demo:** one command, a page to share, and a recorded video. [Spec](phase-11-demo/requirements.md)
 
 ## Explained in the demo, not built
 

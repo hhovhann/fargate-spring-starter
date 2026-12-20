@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow a message: hotel bookings and payments</title>
+<style>
+  :root { --bg:#0b1124; --panel:#131c3a; --line:#33406b; --ink:#e8ecf8; --dim:#b3bddb; --on:#22c55e; --key:#60a5fa; --bad:#f87171 }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif }
+  main { max-width:980px; margin:0 auto; padding:32px 16px 64px }
+  h1 { font-size:clamp(28px,6vw,44px); line-height:1.15; margin:0 0 8px; letter-spacing:-.02em }
+  h2 { font-size:22px; margin:28px 0 10px }
+  p { margin:0 0 12px; color:var(--dim); max-width:68ch }
+  a { color:#93c5fd }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 }
+  button { font-family:inherit; font-size:16px; font-weight:600; line-height:1.2; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 18px; min-height:46px; cursor:pointer }
+  button:hover { border-color:var(--key) }
+  button[aria-pressed=true] { border-color:var(--key); background:#1e3a8a }
+  button:focus-visible, a:focus-visible { outline:3px solid #fcd34d; outline-offset:2px }
+  button:disabled { opacity:.45; cursor:default }
+  #next { background:#15803d; border-color:#22c55e }
+  .map { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px }
+  .place { padding:16px 12px; text-align:center; border-radius:14px; border:2px solid var(--line); background:var(--panel); transition:border-color .3s, box-shadow .3s }
+  .place b { display:block } .place small { color:var(--dim) }
+  .place.here { border-color:var(--on); box-shadow:0 0 0 3px rgba(34,197,94,.25) }
+  .place.down { border-color:var(--bad); border-style:dashed } .place.down small { color:var(--bad) }
+  .down-mark { font-weight:700 }
+  ol { margin:18px 0; padding:0; list-style:none; counter-reset:s }
+  li { counter-increment:s; padding:14px 16px 14px 54px; margin-bottom:10px; border-radius:14px; background:var(--panel); border:1px solid var(--line); position:relative }
+  li::before { content:counter(s); position:absolute; left:14px; top:14px; width:26px; height:26px; border-radius:50%; background:#1e3a8a; text-align:center; font-weight:700; line-height:26px; font-size:15px }
+  pre { margin:10px 0 0; padding:12px 14px; border-radius:10px; background:#060a17; color:#bbf7d0; font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace; overflow-x:auto }
+  .real { font-size:13px; color:var(--dim) }
+  .note { border-left:4px solid #fcd34d; padding:2px 0 2px 14px }
+  @media (max-width:560px) { .map { grid-template-columns:1fr 1fr } pre { white-space:pre-wrap; overflow-wrap:anywhere } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none!important } }
+</style>
+</head>
+<body><main>
+  <h1>Follow a message</h1>
+  <p>A small app stands between two hotel systems and a payment system. Choose what happens, and follow it step by step.</p>
+  <p class="note">This page replays what the real app wrote. It was recorded on <span id="date"></span>. Nothing is sent anywhere, and Opera is simulated.</p>
+  <div class="choices" id="choices" role="group" aria-label="What happens?"></div>
+  <div class="map" id="map" aria-hidden="true">
+    <div class="place" data-p="cloud"><b>Opera Cloud</b><small>new hotel system</small></div>
+    <div class="place" data-p="old"><b>Opera 5.6</b><small>old hotel system</small></div>
+    <div class="place" data-p="pay"><b>Payment system</b><small>here the guest pays</small></div>
+    <div class="place" data-p="app"><b>Our app</b><small>in the middle</small></div>
+    <div class="place" data-p="db"><b>Database</b><small>forgets nothing</small></div>
+    <div class="place" data-p="page"><b>Monitoring</b><small>green or red</small></div>
+  </div>
+  <h2 id="title"></h2>
+  <ol id="steps" aria-live="polite"></ol>
+  <button id="next" type="button">Next step</button>
+  <h2>What is behind it</h2>
+  <p>The idea and the decisions come from the owner of the project. The code was written by Claude, an AI assistant. Every change passes six checks.</p>
+  <p><a href="https://github.com/hhovhann/fargate-spring-starter">The code and the specs on GitHub</a> ·
+     <a href="https://github.com/hhovhann/fargate-spring-starter/blob/main/docs/aws.md">What it would need on AWS</a></p>
+</main>
+<script src="recorded.js"></script>
+<script>
+  const R = window.RECORDED, $ = id => document.getElementById(id);
+  // Every step: where it happens, what it means, and the lines the real app wrote.
+  const STORIES = {
+    booking: { button: 'Booking, new Opera', title: 'A booking from the new Opera', steps: [
+      { at: ['cloud'], text: 'A hotel in the cloud gets a new booking. Opera Cloud sends it over a connection that is always open.' },
+      { at: ['app'], text: 'Our app takes only what it needs: the hotel and the reservation. No guest name, no card.', lines: R.booking },
+      { at: ['db'], text: 'It saves the booking together with its place in the stream. So it knows where to go on, whatever happens.' } ] },
+    old: { button: 'Booking, old Opera', title: 'A booking from the old Opera', steps: [
+      { at: ['old'], text: 'A hotel with the old system gets a new booking. Opera 5.6 has no open connection. It sends us a message for each booking, with its own key.' },
+      { at: ['app'], text: 'The message looks quite different, but we take the same two things from it: the hotel and the reservation.', lines: R.old },
+      { at: ['db'], text: 'We save it first, and only then say yes. If we cannot save it, we say so, and Opera sends it again after a while.' } ] },
+    payment: { button: 'Send a payment', title: 'A guest has paid', steps: [
+      { at: ['pay'], text: 'The payment system is a secure place: only it knows the card. It sends us the payment, the type of the card, its last four digits and the approval of the bank. Never the card number.' },
+      { at: ['app', 'db'], text: 'The app checks the key and the details, saves everything, and only then says yes.', lines: R.payment.filter(l => !l.startsWith('OUT')) },
+      { at: ['app', 'cloud'], text: 'It finds out which Opera the hotel uses, puts the card into the words of that Opera, and sends the payment to the guest\'s bill.', lines: R.payment.filter(l => l.startsWith('OUT')) } ] },
+    twice: { button: 'Send it twice', title: 'The same payment arrives twice', steps: [
+      { at: ['pay'], text: 'An answer gets lost on the way. The payment system cannot know that we have the payment, so it sends it again.' },
+      { at: ['app'], text: 'Both calls are accepted. Saying no would only make the payment system try again.', lines: R.twice.filter(l => l.startsWith('AUDIT')) },
+      { at: ['db'], text: 'But every payment has its own number, and the database takes each number only once. The app sees one payment.', lines: R.twice.filter(l => l.startsWith('IN')) },
+      { at: ['cloud'], text: 'So the guest\'s bill has it once.', lines: R.twice.filter(l => l.startsWith('OUT')) } ] },
+    crash: { button: 'Crash the app', title: 'The app crashes while Opera keeps sending', steps: [
+      { at: ['cloud'], down: ['app'], text: 'The app is gone. Opera Cloud does not know that and keeps sending bookings.' },
+      { at: ['app'], text: 'Our first version kept its place in the stream only in memory. After the crash it did not know where it had stopped.', lines: R.before },
+      { at: ['app', 'db'], text: 'Now the place is saved together with each booking. The app asks Opera for everything after it.', lines: R.after } ] },
+    opera: { button: 'Stop Opera', title: 'Opera does not answer', steps: [
+      { at: ['page'], down: ['cloud'], text: 'Opera Cloud is away. After half a minute the monitoring turns red and an alarm rings.', lines: R.alarm },
+      { at: ['app', 'db'], down: ['cloud'], text: 'A guest pays. The app says yes, because the payment is saved. Sending it fails, so it waits and tries again.', lines: R.away },
+      { at: ['app', 'cloud'], text: 'Opera is back. The app connects by itself, and the payment goes out. Nobody had to do anything.', lines: R.back } ] },
+  };
+  let story, shown;
+  function step() {
+    const s = story.steps[shown++], li = document.createElement('li');
+    li.append(s.text);
+    if (s.lines && s.lines.length) {
+      const pre = document.createElement('pre'); pre.tabIndex = 0; pre.textContent = s.lines.join('\n'); li.append(pre);
+    }
+    $('steps').append(li);
+    document.querySelectorAll('.place').forEach(p => {
+      p.classList.toggle('here', s.at.includes(p.dataset.p));
+      p.classList.toggle('down', (s.down || []).includes(p.dataset.p));
+    });
+    $('next').hidden = shown >= story.steps.length;
+    if (shown > 1) li.scrollIntoView({ block: 'nearest' });
+  }
+  function choose(id) {
+    story = STORIES[id]; shown = 0;
+    $('steps').replaceChildren(); $('title').textContent = story.title;
+    document.querySelectorAll('#choices button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    step();
+  }
+  for (const [id, s] of Object.entries(STORIES)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = s.button; b.onclick = () => choose(id); $('choices').append(b);
+  }
+  $('next').onclick = step; $('date').textContent = R.date;
+  choose('booking');
+</script>
+</body></html>

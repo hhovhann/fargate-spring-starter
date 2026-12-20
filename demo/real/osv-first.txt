@@ -1,0 +1,9 @@
+Scanning dir .
+Starting filesystem walk for root: /
+Scanned /src/app/pom.xml file and found 11 packages
+Scanned /src/pom.xml file and found 0 packages
+Scanned /src/fake-opera/pom.xml file and found 1 package
+End status: 57 dirs visited, 192 inodes visited, 3 Extract calls, 51.405333ms elapsed, 51.4055ms wall time
+Filtered 12 local/unscannable package/s from the scan.
+
+No issues found
