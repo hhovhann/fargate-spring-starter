@@ -132,7 +132,7 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 | `monitoring/` | The alarms with their tests, and the page |
 | `load/` | The load test |
 | `infra/` | Terraform for AWS, never created |
-| `docs/` | What it would look like on AWS |
+| `docs/` | What it would look like on AWS, and [all ways in and out](docs/ways-in-and-out.md) |
 
 ## AWS
 
