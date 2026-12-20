@@ -2,7 +2,7 @@
 
 **Goal:** the hotel sees on the bill with which kind of card a guest has paid, and can find the payment again at the bank.
 
-The secure payment app knows the card. It tells us two things about it, and we pass them on to Opera.
+The payment app knows the card. It tells us two things about it, and we pass them on to Opera.
 
 | Detail | Example | What it is for |
 |---|---|---|
@@ -20,5 +20,6 @@ The secure payment app knows the card. It tells us two things about it, and we p
 
 ## Accepted for now
 
+- The last four digits and the mark for a virtual card are not part of this step. PCI DSS allows the last four to be shown.
 - Three kinds of cards: Visa, Mastercard and American Express. Others are refused until somebody adds them.
 - The remark for Opera 5.6 is our own choice. Its payment call takes a card only together with the number, which we do not have.
