@@ -71,6 +71,9 @@ KEY=$(openssl rand -hex 32)                  # for the caller, through a secrets
 printf %s "$KEY" | openssl dgst -sha256 -r   # for our settings: app.callers.<name>.fingerprint
 ```
 
+**To Opera 5.6 we are a kiosk:** each payment for it carries the name of a kiosk, a user and a password, and the fake
+refuses everybody else. The demo login is in `docker-compose.yml`. A real one comes from the secret store.
+
 Stop it with `docker compose down -v`.
 
 **Monitoring:** one page shows whether bookings and payments flow. It starts together with the demo:
@@ -119,7 +122,7 @@ scripts/check.sh security     # only one
 | `e2e` | the real image fails a scenario |
 
 **Do they really stop something?** `scripts/bad-change.sh` makes three bad changes on a copy, SQL injection, a key in
-the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all nineteen.
+the code and an open endpoint, and shows which check stops each one. `scripts/bad-change.sh all` tries all twenty.
 
 | Folder | What is in it |
 |---|---|

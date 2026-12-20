@@ -35,5 +35,9 @@ app:
   payments-out:
     cloud-url: http://localhost:1
     onprem-url: http://localhost:1/ows
+    onprem-login:
+      kiosk: test-kiosk
+      user: test-user
+      password: test-password
     allow-unencrypted: true
     timeout: 2s

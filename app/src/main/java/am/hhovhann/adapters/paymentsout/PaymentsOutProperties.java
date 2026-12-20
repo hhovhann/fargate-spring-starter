@@ -1,5 +1,6 @@
 package am.hhovhann.adapters.paymentsout;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -10,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * @param cloudUrl Opera Cloud (OHIP)
  * @param onpremUrl Opera 5.6 (OWS)
+ * @param onpremLogin Opera 5.6 takes payments only from a kiosk it knows
  * @param allowUnencrypted only for fake Operas on the same machine
  * @param timeout how long we wait for an answer, so a slow Opera cannot block us
  */
@@ -18,6 +20,7 @@ import org.springframework.validation.annotation.Validated;
 record PaymentsOutProperties(
     @NotNull URI cloudUrl,
     @NotNull URI onpremUrl,
+    @NotNull @Valid OwsLogin onpremLogin,
     boolean allowUnencrypted,
     @NotNull Duration timeout) {
 

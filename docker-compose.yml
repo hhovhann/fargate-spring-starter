@@ -1,5 +1,12 @@
 # The whole demo on one machine: docker compose up --build
 # Only this machine can reach it: the demo keys are in the README for everybody to read.
+
+# How the fake Opera 5.6 knows the app. Only for the demo, so everybody may read it.
+x-ows-login: &ows-login
+  OWS_KIOSK: DEMO-KIOSK
+  OWS_USER: demo-user
+  OWS_PASSWORD: demo-ows-password
+
 services:
   mysql:
     image: mysql:8.4
@@ -18,11 +25,13 @@ services:
     image: starter-fake-opera
     build: { context: ., target: fake-opera }
     environment:
+      <<: *ows-login
       PAUSE_MS: "${PAUSE_MS:-5000}"
   app:
     image: "${APP_IMAGE:-starter-app}"
     build: { context: ., target: app }
     environment:
+      <<: *ows-login
       DB_HOST: mysql
       # Only because the database runs on this machine. On AWS its certificate is checked.
       DB_TLS: PREFERRED

@@ -21,7 +21,7 @@ class PaymentWorkerTest extends IntegrationTest {
 
   @DynamicPropertySource
   static void settings(DynamicPropertyRegistry settings) throws IOException {
-    opera = new FakeOperaPayments(0).start();
+    opera = new FakeOperaPayments(0, "test-kiosk", "test-user", "test-password").start();
     settings.add("app.payments-out.cloud-url", () -> "http://localhost:" + opera.port());
     settings.add("app.payments.poll-pause", () -> "100ms");
   }

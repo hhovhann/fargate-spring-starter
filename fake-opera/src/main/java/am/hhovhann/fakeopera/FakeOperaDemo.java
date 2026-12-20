@@ -18,7 +18,13 @@ public final class FakeOperaDemo {
   public static void main(String[] args) throws InterruptedException, IOException {
     long pauseMs = Long.parseLong(System.getenv().getOrDefault("PAUSE_MS", DEFAULT_PAUSE_MS));
     FakeOperaCloud opera = new FakeOperaCloud(EVENTS_PORT).startAndWait();
-    FakeOperaPayments payments = new FakeOperaPayments(PAYMENTS_PORT).start();
+    FakeOperaPayments payments =
+        new FakeOperaPayments(
+                PAYMENTS_PORT,
+                System.getenv("OWS_KIOSK"),
+                System.getenv("OWS_USER"),
+                System.getenv("OWS_PASSWORD"))
+            .start();
     int shown = 0;
     System.out.println("fake opera: events on " + EVENTS_PORT + ", payments on " + PAYMENTS_PORT);
     for (int i = 0; ; i++) {

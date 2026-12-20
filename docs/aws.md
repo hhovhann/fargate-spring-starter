@@ -28,7 +28,7 @@ flowchart TB
 | Copies of the app | Run our Docker image. Nobody looks after a server | ECS Fargate |
 | Load balancer | The one public door. Takes only HTTPS and shares the calls among the copies | ALB |
 | Database | Holds bookings and payments. Only the app can reach it | RDS for MySQL |
-| Secret store | Holds the password, the hotels and the fingerprints of the keys | Secrets Manager, Parameter Store |
+| Secret store | Holds the passwords, the hotels and the fingerprints of the keys | Secrets Manager, Parameter Store |
 | Image store | Holds every released version | ECR |
 | Logs | What we see on the console in the demo | CloudWatch |
 
@@ -93,7 +93,7 @@ of 10 December 2026, with 730 hours.
 | One database | A second one in another building | One broken database must not stop the hotel |
 | The app uses the main user of the database | One user to change tables, one with fewer rights for the app | A hole in the app does less harm |
 | Alarms turn a page red | Alarms reach the person on duty | Nobody looks at a page at night |
-| Opera is simulated | A login to Opera, renewed every hour, and a cashier number | The real one asks for them |
+| Opera is simulated | A login to Opera Cloud, renewed every hour | The real one asks for it |
 | Bookings end in our database | They go on to the payment system | That is where the guest pays |
 | A firewall by address | A web firewall that also limits the calls | Somebody may try many keys |
 
@@ -122,6 +122,7 @@ It costs money from the first hour. In short, from the folder `infra`:
 
 1. Write the hotels and callers into the Parameter Store as `/starter/settings`, as a `SecureString`.
    The form is the one of `SPRING_APPLICATION_JSON` in [`docker-compose.yml`](../docker-compose.yml).
+   Write the login for Opera 5.6 as `/starter/ows-user` and `/starter/ows-password`, in the same way.
 2. Create the image store first (`-target=aws_ecr_repository.app`) and push the first image, built for `linux/amd64`.
 3. Read `terraform plan`, then create the rest, and add the two records it prints to the domain.
 4. Switch on the release, as the comment in [`pipeline.yml`](../.github/workflows/pipeline.yml) says.

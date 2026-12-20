@@ -19,6 +19,7 @@ variables {
     ohip_chain        = "DEMO"
     ohip_payments_url = "https://cloud.example.com"
     ows_payments_url  = "https://hotel.example.com/ows"
+    ows_kiosk         = "KIOSK-1"
   }
 }
 

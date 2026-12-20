@@ -11,17 +11,19 @@
 | After a crash we continue from the last saved position | Events can be replayed from an `offset`. They are typically kept for 7 days | [Replaying](https://docs.oracle.com/en/industries/hospitality/integration-platform/stmig/c_replaying_events.htm), [Key terms](https://docs.oracle.com/en/industries/hospitality/integration-platform/stmig/c_key_terminology.htm) |
 | A payment goes to `/csh/v1/hotels/{hotel}/reservations/{reservation}/payments`, and 201 means posted | `postBillingPayment`, with `postingAmount` and `postingReference` | [API description](https://github.com/oracle/hospitality-api-docs/blob/main/rest-api-specs/property/v1/csh.json) |
 | Opera 5.6 takes a payment through its web service | `MakePayment` in Reservation Advanced, OWS 5.1 | [OWS](https://docs.oracle.com/cd/E90572_01/docs/Reservation%20Advanced%20Web%20Service%20Specifications.htm) |
+| The payment for Opera 5.6 names a kiosk, a user and a password | The header `OGHeader` with `Origin`, `UserName` and `UserPassword`. The cashier of the kiosk is taken when the user is no cashier | [OWS](https://docs.oracle.com/cd/E90572_01/docs/Reservation%20Advanced%20Web%20Service%20Specifications.htm) |
 
 ## Our own assumption
 
 - How Opera answers a payment it already has. Oracle's list of answers has none for that. Our fake refuses it.
+- How Opera 5.6 answers a wrong login. Our fake answers with a failure, and takes nothing.
 - The exact XML of a booking from Opera 5.6. Our message is a short one of our own.
 
 ## Different in a real system
 
 - **Login:** Opera Cloud wants an access token and an app key on every call. The token of the stream ends after an hour,
-  and then the connection has to be opened again. Opera 5.6 wants a user and a password inside the message.
-- **Payment details:** a real payment also names the payment method and the cashier.
+  and then the connection has to be opened again. Our fake Opera Cloud asks for neither.
+- **Payment details:** a real payment for Opera Cloud also names the cashier, and both name the payment method.
 - **The fake sends to every listener.** The real one looks at the hotel chain.
 - **The position:** Oracle advises to send it only to replay. We always send ours, because Opera does not know what we
   have saved. To be tried with a real one.
