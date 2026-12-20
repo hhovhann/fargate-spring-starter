@@ -79,6 +79,7 @@ printf %s "$KEY" | openssl dgst -sha256 -r   # for our settings: app.callers.<na
 
 **To Opera 5.6 we are a kiosk:** each payment for it carries the name of a kiosk, a user and a password, and the fake
 refuses everybody else. The demo login is in `docker-compose.yml`. A real one comes from the secret store.
+`scripts/kiosk.sh` sends the same payment with the right and with a wrong password, and shows the difference.
 
 Stop it with `docker compose down -v`.
 

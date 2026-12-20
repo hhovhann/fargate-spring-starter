@@ -15,7 +15,7 @@
 
 ## The interactive page
 
-- **R5** One page shows the way of a message. A visitor presses "booking, new Opera", "booking, old Opera", "send a payment", "send it twice",
+- **R5** One page shows the way of a message. A visitor presses "booking, new Opera", "booking, old Opera", "send a payment", "payment, old Opera", "send it twice",
   "crash the app" or "stop Opera", and follows it step by step.
 - **R6** It replays output that was recorded from the real app, and says so. It works without a server, so it is free.
 - **R7** It works on a phone, and without a mouse.

@@ -1,8 +1,8 @@
 before
   Killed the app. Opera keeps sending.
-  Opera sent 13 bookings. Missing: 8. Doubled: 0.
+  Opera sent 12 bookings. Missing: 9. Doubled: 0.
   As expected.
 after
   Killed the app. Opera keeps sending.
-  Opera sent 12 bookings. Missing: 0. Doubled: 0.
+  Opera sent 13 bookings. Missing: 0. Doubled: 0.
   As expected.

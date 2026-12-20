@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +30,10 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class RecordedPageTest {
 
   private static final Pattern LINE = Pattern.compile("\"((?:IN|OUT) .*)\"");
-  private static final Pattern RESERVATION = Pattern.compile("reservation=(R-\\d+)");
+  private static final Pattern PAYMENT =
+      Pattern.compile(
+          "hotel=(\\S+) reservation=(\\S+) amount=(\\S+) (\\S+)"
+              + " card=(\\S+) \\*{4} (\\d{4}) approval=(\\S+)");
 
   private final LogMessageConsole console = new LogMessageConsole(new SimpleMeterRegistry());
 
@@ -48,27 +52,30 @@ class RecordedPageTest {
   }
 
   private void writeAgain(String line) {
-    String reservation =
-        RESERVATION.matcher(line).results().map(found -> found.group(1)).findFirst().orElseThrow();
-    Payment payment =
-        new Payment(
-            "P-1",
-            "DEMO1",
-            reservation,
-            Amount.of(new BigDecimal("120.00"), "EUR"),
-            line.contains("card=") ? new Card(CardType.VISA, "A12345", "1234") : null);
     if (line.contains("event=")) {
-      console.bookingReceived(
-          line.contains("OXI")
-              ? new Booking(new EventId(Source.OXI, "e-1"), "NEW_RESERVATION", "DEMO2", reservation)
-              : new Booking(
-                  new EventId(Source.OHIP, "e-1"), "NEW_RESERVATION", "DEMO1", reservation));
-    } else if (line.startsWith("IN")) {
-      console.paymentReceived(payment);
-    } else {
-      PostingResult result = line.contains("FAILED") ? PostingResult.FAILED : PostingResult.POSTED;
-      int attempt = Integer.parseInt(line.substring(line.lastIndexOf('=') + 1));
-      console.paymentSent(new DuePayment(payment, attempt), OperaVersion.CLOUD, result);
+      writeBookingAgain(line);
+      return;
     }
+    Matcher of = PAYMENT.matcher(line);
+    assertThat(of.find()).as(line).isTrue();
+    Amount amount = Amount.of(new BigDecimal(of.group(3)), of.group(4));
+    Card card = new Card(CardType.valueOf(of.group(5)), of.group(7), of.group(6));
+    Payment payment = new Payment("P-1", of.group(1), of.group(2), amount, card);
+    if (line.startsWith("IN")) {
+      console.paymentReceived(payment);
+      return;
+    }
+    OperaVersion opera = line.startsWith("OUT  OWS") ? OperaVersion.ONPREM : OperaVersion.CLOUD;
+    PostingResult result = line.contains("FAILED") ? PostingResult.FAILED : PostingResult.POSTED;
+    int attempt = Integer.parseInt(line.substring(line.lastIndexOf('=') + 1));
+    console.paymentSent(new DuePayment(payment, attempt), opera, result);
+  }
+
+  private void writeBookingAgain(String line) {
+    String reservation = line.substring(line.lastIndexOf('=') + 1);
+    boolean old = line.contains("OXI");
+    EventId id = new EventId(old ? Source.OXI : Source.OHIP, "e-1");
+    console.bookingReceived(
+        new Booking(id, "NEW_RESERVATION", old ? "DEMO2" : "DEMO1", reservation));
   }
 }
