@@ -37,6 +37,7 @@ public final class FakePaymentSystem {
   private final AtomicBoolean refusesOnce = new AtomicBoolean();
   private volatile String key;
   private volatile boolean refuses;
+  private volatile boolean hangs;
   private volatile URI app;
   private volatile String appKey;
 
@@ -71,12 +72,20 @@ public final class FakePaymentSystem {
     refuses = always;
   }
 
+  /** Takes far longer to answer than anybody waits. */
+  public void hangs(boolean always) {
+    hangs = always;
+  }
+
   /** Only the next booking is refused. */
   public void refusesOnce() {
     refusesOnce.set(true);
   }
 
-  /** Every booking it took: event, hotel, reservation, event id, and the names of its fields. */
+  /**
+   * Every booking it took, also one that came again: event, hotel, reservation, event id, and the
+   * names of its fields.
+   */
   public List<String> received() {
     return List.copyOf(received);
   }
@@ -131,6 +140,14 @@ public final class FakePaymentSystem {
             plain.substring(Math.max(0, plain.length() - 9)));
   }
 
+  private static void sleep() {
+    try {
+      Thread.sleep(10_000);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
   private void take(HttpExchange exchange) throws IOException {
     try (exchange) {
       exchange.sendResponseHeaders(answer(exchange), -1);
@@ -142,27 +159,36 @@ public final class FakePaymentSystem {
       return 401;
     }
     byte[] body = exchange.getRequestBody().readAllBytes();
-    if (refuses || refusesOnce.getAndSet(false)) {
+    if (hangs) {
+      sleep();
+    }
+    if (hangs || refuses || refusesOnce.getAndSet(false)) {
       return 503;
     }
     @SuppressWarnings("unchecked")
     Map<String, String> booking = new TreeMap<>(json.readValue(body, Map.class));
-    if (events.add(booking.get("eventId"))) {
-      received.add(
-          String.join(
-              " ",
-              booking.get("event"),
-              booking.get("hotel"),
-              booking.get("reservation"),
-              booking.get("eventId"),
-              String.join(",", booking.keySet())));
-      if (booking.get("event").startsWith("NEW")) {
-        links.add(booking);
-        System.out.println("fake payment system: link sent for " + booking.get("reservation"));
-      } else if (booking.get("event").startsWith("CANCEL")) {
-        cancelled.add(booking.get("hotel") + " " + booking.get("reservation"));
-      }
-    }
+    received.add(
+        String.join(
+            " ",
+            booking.get("event"),
+            booking.get("hotel"),
+            booking.get("reservation"),
+            booking.get("eventId"),
+            String.join(",", booking.keySet())));
+    remember(booking);
     return 202;
+  }
+
+  /** The same event again changes nothing. */
+  private void remember(Map<String, String> booking) {
+    if (!events.add(booking.get("eventId"))) {
+      return;
+    }
+    if (booking.get("event").startsWith("NEW")) {
+      links.add(booking);
+      System.out.println("fake payment system: link sent for " + booking.get("reservation"));
+    } else if (booking.get("event").startsWith("CANCEL")) {
+      cancelled.add(booking.get("hotel") + " " + booking.get("reservation"));
+    }
   }
 }

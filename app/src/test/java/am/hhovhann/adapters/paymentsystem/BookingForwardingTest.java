@@ -7,16 +7,22 @@ import am.hhovhann.IntegrationTest;
 import am.hhovhann.Together;
 import am.hhovhann.application.BookingForwarding;
 import am.hhovhann.application.BookingIntake;
-import am.hhovhann.application.PaymentForwarding;
 import am.hhovhann.core.Booking;
+import am.hhovhann.core.BookingStore;
+import am.hhovhann.core.DueBooking;
 import am.hhovhann.core.EventId;
 import am.hhovhann.core.Source;
-import am.hhovhann.fakeopera.FakeOperaPayments;
 import am.hhovhann.fakeopera.FakePaymentSystem;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +36,9 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
-/** A booking goes on to the payment system, the guest pays, and the payment is on the bill. */
+/** How a booking goes on to the payment system: once, in order, and tried again when it fails. */
 @ExtendWith(OutputCaptureExtension.class)
 @DirtiesContext
 class BookingForwardingTest extends IntegrationTest {
@@ -39,11 +46,11 @@ class BookingForwardingTest extends IntegrationTest {
   private static final String KEY = "test-key-to-payment-system";
 
   private static FakePaymentSystem paymentSystem;
-  private static FakeOperaPayments opera;
 
   @Autowired private BookingIntake intake;
   @Autowired private BookingForwarding bookings;
-  @Autowired private PaymentForwarding payments;
+  @Autowired private BookingStore store;
+  @Autowired private TransactionTemplate transaction;
 
   // Digits only, so the approval code the fake makes from it stays valid.
   private final String reservation = "R-" + ThreadLocalRandom.current().nextInt(10_000_000);
@@ -51,16 +58,13 @@ class BookingForwardingTest extends IntegrationTest {
   @DynamicPropertySource
   static void useTheFakes(DynamicPropertyRegistry settings) throws IOException {
     paymentSystem = new FakePaymentSystem(0, KEY).start();
-    opera = new FakeOperaPayments(0, "test-kiosk", "test-user", "test-password").start();
     settings.add("app.payment-system.url", () -> "http://localhost:" + paymentSystem.port());
-    settings.add("app.payments-out.cloud-url", () -> "http://localhost:" + opera.port());
   }
 
   // All tests share one database. Bookings that other tests left waiting are not for us.
   @BeforeEach
   void startWithoutWaitingBookings() {
     jdbc.sql("update booking set state = 'SENT' where state = 'PENDING'").update();
-    jdbc.sql("delete from payment where state = 'PENDING'").update();
     paymentSystem.guestsPayAt(URI.create(address("")), PAYMENTS);
   }
 
@@ -124,6 +128,39 @@ class BookingForwardingTest extends IntegrationTest {
   }
 
   @Test
+  void aBookingThatWasGivenUpHoldsBackItsCancellation() {
+    paymentSystem.refuses(true);
+    intake.receive(booking(Source.OHIP, "NEW_RESERVATION"));
+    await()
+        .until(() -> {
+          bookings.sendDue();
+          return stateOfMine().equals("NEW_RESERVATION FAILED");
+        });
+    paymentSystem.refuses(false);
+
+    intake.receive(booking(Source.OHIP, "CANCEL_RESERVATION"));
+    bookings.sendDue();
+
+    assertThat(mine()).isEmpty();
+  }
+
+  @Test
+  void aBookingOfAHotelWeDoNotKnowIsNotSent(CapturedOutput output) {
+    intake.receive(
+        new Booking(
+            new EventId(Source.OHIP, UUID.randomUUID().toString()),
+            "NEW_RESERVATION",
+            "DEMO9",
+            reservation));
+
+    bookings.sendDue();
+
+    assertThat(mine()).isEmpty();
+    assertThat(output).contains("booking of an unknown hotel not sent");
+    assertThat(stateOfMine()).isEqualTo("NEW_RESERVATION FAILED");
+  }
+
+  @Test
   void isRefusedWithoutTheRightKey(CapturedOutput output) {
     paymentSystem.knowsOnly("another-key");
     intake.receive(booking(Source.OHIP, "NEW_RESERVATION"));
@@ -177,28 +214,41 @@ class BookingForwardingTest extends IntegrationTest {
         .doesNotHaveDuplicates();
   }
 
+  // Not by chance, as above: copy 1 holds the booking it has taken, as while it is still sending.
   @Test
-  void theGuestPaysAndThePaymentIsOnTheBill() {
+  void aBookingThatOneCopyHasTakenIsNotTakenByAnother() throws Exception {
     intake.receive(booking(Source.OHIP, "NEW_RESERVATION"));
-    bookings.sendDue();
+    CountDownLatch taken = new CountDownLatch(1);
+    CountDownLatch sent = new CountDownLatch(1);
+    try (ExecutorService copy1 = Executors.newSingleThreadExecutor()) {
+      Future<Optional<DueBooking>> first =
+          copy1.submit(() ->
+              transaction.execute(status -> {
+                Optional<DueBooking> due = store.claimDue(Duration.ofMinutes(1));
+                taken.countDown();
+                awaitQuietly(sent);
+                return due;
+              }));
+      taken.await();
 
-    assertThat(paymentSystem.guestsPay()).contains(reservation + " paid 202");
-    payments.sendDue();
+      Optional<DueBooking> second;
+      try {
+        second = store.claimDue(Duration.ofMinutes(1));
+      } finally {
+        sent.countDown(); // copy 1 must end even when this fails, or the test would wait for ever
+      }
 
-    assertThat(opera.posted())
-        .anyMatch(line -> line.startsWith("OHIP DEMO1 " + reservation + " 120.00 EUR Va 4242"));
+      assertThat(first.get()).isPresent();
+      assertThat(second).isEmpty();
+    }
   }
 
-  @Test
-  void aCancelledBookingIsNotPaid() {
-    intake.receive(booking(Source.OHIP, "NEW_RESERVATION"));
-    intake.receive(booking(Source.OHIP, "CANCEL_RESERVATION"));
-    bookings.sendDue();
-
-    assertThat(paymentSystem.guestsPay()).contains(reservation + " cancelled, no payment");
-    payments.sendDue();
-
-    assertThat(opera.posted()).noneMatch(line -> line.contains(" " + reservation + " "));
+  private static void awaitQuietly(CountDownLatch latch) {
+    try {
+      latch.await();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   private Booking booking(Source source, String event) {
@@ -213,7 +263,11 @@ class BookingForwardingTest extends IntegrationTest {
   }
 
   private String stateOfMine() {
-    return jdbc.sql("select concat(event, ' ', state) from booking where reservation = :r")
+    return jdbc.sql(
+            """
+            select concat(event, ' ', state) from booking
+            where reservation = :r and event = 'NEW_RESERVATION'\
+            """)
         .param("r", reservation)
         .query(String.class)
         .single();

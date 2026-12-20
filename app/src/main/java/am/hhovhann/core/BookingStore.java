@@ -16,7 +16,7 @@ public interface BookingStore {
 
   /**
    * Takes one booking that is due, so that no other copy of the app sends it as well. A booking
-   * waits while an earlier one of its reservation is not out yet.
+   * waits while an earlier one of its reservation is not out: still waiting, or given up.
    */
   Optional<DueBooking> claimDue(Duration claimFor);
 

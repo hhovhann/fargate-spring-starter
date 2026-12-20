@@ -34,6 +34,7 @@ services:
       # The guests pay through the app's normal door, with the key of the payment system.
       APP_URL: http://app:8080
       APP_KEY: demo-key-payments
+      GUEST_PAYS: "${GUEST_PAYS:-true}"
   app:
     image: "${APP_IMAGE:-starter-app}"
     build: { context: ., target: app }
@@ -41,6 +42,7 @@ services:
       <<: [*ows-login, *payment-system]
       DB_HOST: mysql
       PAYMENT_SYSTEM_URL: http://fake-opera:8092
+      PAYMENT_SYSTEM_ALLOW_UNENCRYPTED: "true"
       # Only because the database runs on this machine. On AWS its certificate is checked.
       DB_TLS: PREFERRED
       OHIP_URL: ws://fake-opera:8090
