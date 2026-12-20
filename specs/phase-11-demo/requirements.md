@@ -1,6 +1,6 @@
 # Phase 11: Demo - requirements
 
-**Goal:** somebody who does not read code understands the problem, the solution and how it was built, in less than 7 minutes.
+**Goal:** somebody who does not read code understands the problem, the solution and how it was built, in less than 8 minutes.
 
 ## The video
 
@@ -15,7 +15,7 @@
 
 ## The interactive page
 
-- **R5** One page shows the way of a message. A visitor presses "booking, new Opera", "booking, old Opera", "send a payment", "payment, old Opera", "send it twice",
+- **R5** One page shows the way of a message. A visitor presses "the whole circle", "booking, new Opera", "booking, old Opera", "send a payment", "payment, old Opera", "send it twice",
   "crash the app" or "stop Opera", and follows it step by step.
 - **R6** It replays output that was recorded from the real app, and says so. It works without a server, so it is free.
 - **R7** It works on a phone, and without a mouse.

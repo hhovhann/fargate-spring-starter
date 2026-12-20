@@ -6,6 +6,7 @@ import am.hhovhann.core.Amount;
 import am.hhovhann.core.Booking;
 import am.hhovhann.core.Card;
 import am.hhovhann.core.CardType;
+import am.hhovhann.core.DueBooking;
 import am.hhovhann.core.DuePayment;
 import am.hhovhann.core.EventId;
 import am.hhovhann.core.OperaVersion;
@@ -30,6 +31,9 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class RecordedPageTest {
 
   private static final Pattern LINE = Pattern.compile("\"((?:IN|OUT) .*)\"");
+  private static final Pattern SENT_BOOKING =
+      Pattern.compile(
+          "event=(\\S+) +hotel=(\\S+) reservation=(\\S+) result=(\\S+) attempt=(\\d+)");
   private static final Pattern PAYMENT =
       Pattern.compile(
           "hotel=(\\S+) reservation=(\\S+) amount=(\\S+) (\\S+)"
@@ -52,6 +56,10 @@ class RecordedPageTest {
   }
 
   private void writeAgain(String line) {
+    if (line.startsWith("OUT  PAY   booking")) {
+      writeSentBookingAgain(line);
+      return;
+    }
     if (line.contains("event=")) {
       writeBookingAgain(line);
       return;
@@ -69,6 +77,15 @@ class RecordedPageTest {
     PostingResult result = line.contains("FAILED") ? PostingResult.FAILED : PostingResult.POSTED;
     int attempt = Integer.parseInt(line.substring(line.lastIndexOf('=') + 1));
     console.paymentSent(new DuePayment(payment, attempt), opera, result);
+  }
+
+  private void writeSentBookingAgain(String line) {
+    Matcher of = SENT_BOOKING.matcher(line);
+    assertThat(of.find()).as(line).isTrue();
+    Booking booking =
+        new Booking(new EventId(Source.OHIP, "e-1"), of.group(1), of.group(2), of.group(3));
+    PostingResult result = "SENT".equals(of.group(4)) ? PostingResult.POSTED : PostingResult.FAILED;
+    console.bookingSent(new DueBooking(booking, Integer.parseInt(of.group(5))), result);
   }
 
   private void writeBookingAgain(String line) {

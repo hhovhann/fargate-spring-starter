@@ -53,6 +53,17 @@ def main():
         demo.wait_for(lambda: console.count("OUT", "R-8003", "POSTED") == 1 and not firing())
         out["back"] = [line for line in console.lines if "R-8003" in line and "POSTED" in line]
 
+        # The whole circle needs guests who pay: the simulated payment system starts again with them.
+        os.environ["GUEST_PAYS"] = "true"
+        since = len(console.lines)
+        demo.compose("up", "-d", "fake-opera")
+        booked = lambda: next((re.search(r"reservation=(\S+)", line).group(1) for line in console.lines[since:] if "IN   OHIP  event=NEW_RESERVATION" in line), None)
+        demo.wait_for(lambda: booked() is not None)
+        reservation = booked()
+        demo.wait_for(lambda: console.count("OUT  OHIP", f"reservation={reservation} ", "POSTED") == 1)
+        out["circle"] = [line for line in console.lines[since:] if f"reservation={reservation} " in line]
+        assert len(out["circle"]) == 4, out["circle"]
+
         for name in ("before", "after"):
             block = next(b for b in re.split(r"^(?=before|after)", demo.real("crash.txt"), flags=re.M) if b.startswith(name))
             out[name] = [line.strip() for line in block.splitlines() if "Opera sent" in line]

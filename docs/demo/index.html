@@ -62,6 +62,11 @@
   const R = window.RECORDED, $ = id => document.getElementById(id);
   // Every step: where it happens, what it means, and the lines the real app wrote.
   const STORIES = {
+    circle: { button: 'The whole circle', title: 'A booking, the guest pays, and the bill', steps: [
+      { at: ['cloud'], text: 'A guest books a room in a hotel with Opera Cloud. The booking reaches our app on its own.', lines: R.circle.filter(l => l.startsWith('IN   OHIP')) },
+      { at: ['app', 'db', 'pay'], text: 'The app saves it, and passes it on to the payment system: only the facts of the booking, no guest data.', lines: R.circle.filter(l => l.startsWith('OUT  PAY')) },
+      { at: ['pay'], text: 'The payment system applies the hotel\'s rules and sends the guest a link. Here it is simulated: a few seconds later, the guest pays.', lines: R.circle.filter(l => l.startsWith('IN   PAY')) },
+      { at: ['app', 'cloud'], text: 'The payment comes back, and the app puts it on the guest\'s bill in Opera. Nobody had to do anything.', lines: R.circle.filter(l => l.startsWith('OUT  OHIP')) } ] },
     booking: { button: 'Booking, new Opera', title: 'A booking from the new Opera', steps: [
       { at: ['cloud'], text: 'A hotel in the cloud gets a new booking. Opera Cloud sends it over a connection that is always open.' },
       { at: ['app'], text: 'Our app takes only what it needs: the hotel and the reservation. No guest name, no card.', lines: R.booking },
@@ -118,6 +123,6 @@
     const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = s.button; b.onclick = () => choose(id); $('choices').append(b);
   }
   $('next').onclick = step; $('date').textContent = R.date;
-  choose('booking');
+  choose('circle');
 </script>
 </body></html>

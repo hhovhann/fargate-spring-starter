@@ -28,7 +28,7 @@ STAGE = (ROOT / "demo/stage.html").as_uri()
 REAL = ROOT / "demo/real"
 APP, PAGE = "http://localhost:8080", "http://localhost:3000/d/flow?kiosk"
 GITHUB = "https://github.com/hhovhann/fargate-spring-starter"
-IDS = ["hello", "agenda", "problem", "ways", "solution", "stack", "start", "payment", "kiosk", "twice", "crash", "away", "idea", "code", "pipeline",
+IDS = ["hello", "agenda", "problem", "ways", "solution", "stack", "start", "circle", "payment", "kiosk", "twice", "crash", "away", "idea", "code", "pipeline",
        "bad", "checkers", "release", "aws", "load", "honest", "next", "bye"]
 AGENDA = [["The problem", "two kinds of hotels, one payment"], ["The solution", "one small app in the middle"], ["See it run", "also when things go wrong"],
           ["From an idea to a release", "one change, step by step"], ["On AWS", "how it would run there"], ["What is real", "and what could come next"]]
@@ -37,9 +37,9 @@ CHANGE = "card-details"  # the branch of the change that the video follows
 SHOWN = os.environ.get("DEMO_BRANCH", "main")  # where its files are opened on GitHub. Another branch only for a dry run
 COMPOSE = ["docker", "compose", "-p", "starter-video", "--profile", "monitoring"]  # its own name: a demo that is running stays untouched
 PORTS = [3000, 3306, 8080, 9090]
-SCENES = ["opening", "explain", "start", "pay", "old", "twice", "crash", "away", "change", "pipeline", "bad", "checkers", "release", "aws", "load", "end"]
+SCENES = ["opening", "explain", "start", "circle", "pay", "old", "twice", "crash", "away", "change", "pipeline", "bad", "checkers", "release", "aws", "load", "end"]
 ONLY = os.environ.get("DEMO_ONLY", "").split()  # some scenes only, to try a change. Never for the real video
-NEEDS_APP = not ONLY or bool(set(ONLY) & {"start", "pay", "old", "twice", "away"})
+NEEDS_APP = not ONLY or bool(set(ONLY) & {"start", "circle", "pay", "old", "twice", "away"})
 
 
 # ---------------------------------------------------------------- what is said, and the real numbers in it
@@ -74,7 +74,7 @@ def script():
     runs, bad, load = crash_runs(), bad_changes(), real("load.txt")
     (sent, missing, _), (_, missing_now, doubled_now) = runs["before"], runs["after"]
     assert missing > 0 and missing_now == 0 and doubled_now == 0, f"the crash test says something else: {runs}"
-    assert len(bad) == 21, f"the script says twenty-one bad changes, there are {len(bad)}"
+    assert len(bad) == 22, f"the script says twenty-two bad changes, there are {len(bad)}"
     assert "2000 payments, every fifth one sent twice, to 6 copies" in load and "All checks passed" in load, "the load test says something else"
     assert tests() > 200, f"the script says more than two hundred tests, there are {tests()}"
     rows = [[c.strip() for c in line.split("|")] for line in (ROOT / "specs/phase-11-demo/script.md").read_text(encoding="utf-8").splitlines()]
@@ -91,15 +91,16 @@ def script():
 
 # ---------------------------------------------------------------- the running app
 class Console:
-    """The real lines of the app, as they come."""
+    """The real lines of one part of the demo, as they come: by default the messages of the app."""
 
-    def __init__(self):
-        self.lines, self.process = [], subprocess.Popen(COMPOSE + ["logs", "-f", "--no-log-prefix", "app"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    def __init__(self, service="app", pattern=r"(IN   |OUT  |AUDIT (?:accepted|refused)).*"):
+        self.lines, self.pattern = [], re.compile(pattern)
+        self.process = subprocess.Popen(COMPOSE + ["logs", "-f", "--no-log-prefix", service], cwd=ROOT, stdout=subprocess.PIPE, text=True)
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
         for line in self.process.stdout:
-            found = re.search(r"(IN   |OUT  |AUDIT (?:accepted|refused)).*", line)
+            found = self.pattern.search(line)
             if found:
                 self.lines.append(found.group(0).rstrip())
 
@@ -157,6 +158,7 @@ def start_app():
 class Story:
     def __init__(self, page, clips, said, texts):
         self.pg, self.clips, self.said, self.texts, self.console = page, clips, said, texts, Console()
+        self.payment_system = Console("fake-opera", r"fake payment system: (link|R-).*")
 
     def title(self, cid):
         part, title, sentences = self.said[cid]
@@ -227,7 +229,7 @@ class Story:
         go = lambda *way: self.do("travel", *way)
         self.tell("problem", (self.part(1), None), (lambda: self.stage("map"), None), None, None, None, self.sees("?"))
         self.tell("ways", None, lambda: (self.do("on", "line"), go("w1", blue, "booking")), lambda: (self.do("on", "calls"), go("w2", blue, "booking")),
-                  self.on("secure"), lambda: (self.do("on", "two"), go("w3", green, "payment")), self.on("never"))
+                  lambda: (self.do("on", "asks"), go("w3", blue, "booking", True)), self.on("secure"), lambda: (self.do("on", "two"), go("w3", green, "payment")), self.on("never"))
         self.tell("solution", (self.part(2), None), (lambda: self.stage("map"), lambda: self.do("app")), lambda: go("w3", green, "payment"), self.on("save"),
                   self.on("choose"), self.on("words"), lambda: (self.do("on", "send"), go("w1", green, "payment", True)),
                   lambda: (self.do("on", "kiosk"), go("w2", green, "payment", True)))
@@ -288,6 +290,42 @@ class Story:
                 rec.nap(0.3)
             rec.expect(self.pg, "#con", "IN   OHIP")
         self.tell("start", (self.part(3), None), (console, started), bookings)
+
+    def circle(self):
+        """A booking, the payment system, the guest and the bill, live. The waiting is cut out, and the screen says so."""
+        self.problem("The whole circle", "live: the app, and the simulated payment system", "live")
+        self.do("why", "What happens", "Opera sends a booking. Nobody touches anything")
+        assert len(self.title("circle")) == 5
+        start, found = len(self.console.lines), {}
+        mine = lambda console, *words: [line for line in console.lines if re.search(rf"{found['r']}\b", line) and all(w in line for w in words)]
+
+        def speak(n, *lines):
+            for line in lines:
+                self.line("p-con", line, "plain" if line.startswith("fake") else None)
+            end = rec.say(self.clips, self.texts, f"circle-{n}")
+            rec.expect(self.pg, "#p-con", lines[-1][-40:]) if lines else None
+            rec.until(end, pad=0.4)
+
+        def cut(what):
+            seconds = rec.skip(lambda: wait_for(what, 120))
+            self.note(f"WAITING TIME CUT: {seconds} SECONDS" if seconds > 1 else "")
+
+        def booked():
+            got = [re.search(r"IN   OHIP  event=NEW_RESERVATION +hotel=\S+ reservation=(\S+)", line) for line in self.console.lines[start:]]
+            found.update(r=next((g.group(1) for g in got if g), None))
+            return found["r"] is not None
+        speak(0)
+        cut(booked)
+        speak(1, mine(self.console, "IN   OHIP")[0])
+        cut(lambda: mine(self.console, "OUT  PAY", "result=SENT") and mine(self.payment_system, "link sent"))
+        speak(2, mine(self.console, "OUT  PAY", "result=SENT")[0], mine(self.payment_system, "link sent")[0])
+        cut(lambda: mine(self.payment_system, "paid 202") and mine(self.console, "IN   PAY"))
+        speak(3, mine(self.payment_system, "paid 202")[0], mine(self.console, "IN   PAY")[0])
+        cut(lambda: mine(self.console, "OUT  OHIP", "result=POSTED"))
+        speak(4, mine(self.console, "OUT  OHIP", "result=POSTED")[0])
+        self.do("why", "Now", "One booking, one payment, one line on the bill")
+        rec.nap(0.7)
+        self.note()
 
     def swagger(self, path):
         return self.pg.locator(".opblock").filter(has=self.pg.locator(f'[data-path="{path}"]'))
