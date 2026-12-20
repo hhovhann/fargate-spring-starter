@@ -38,7 +38,8 @@ wait_until "Opera to count them" 30 all_on_bills
 read -r _ calls _ persecond _ p95 <<<"$result"
 expect "calls accepted" $((PAYMENTS + (PAYMENTS + 4) / 5)) "$calls"
 expect "payments saved as posted" "$PAYMENTS" "$(database "select count(*) from payment where state = 'POSTED'")"
-expect "payments sent to Opera" "$PAYMENTS" "$(printed 'OUT  ')"
+# Only the calls to Opera: since bookings go on to the payment system, they are printed with OUT as well.
+expect "payments sent to Opera" "$PAYMENTS" "$(($(printed 'OUT  OHIP') + $(printed 'OUT  OWS')))"
 expect "payments on the bills" "$PAYMENTS" "$(bills 1)"
 expect "different payments on the bills" "$PAYMENTS" "$(bills 2)"
 for copy in $(compose ps -q app); do
