@@ -11,7 +11,8 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 - [ ] **6. Monitoring:** one page shows whether bookings and payments flow, and turns red when they don't. [Spec](phase-6-monitoring/requirements.md)
 - [ ] **7. Infrastructure to show:** Terraform for AWS checked, the steps to deploy explained, how to scale and secure the real system, OCI compared beside it. Nothing is created. [Spec](phase-7-infrastructure/requirements.md)
 - [ ] **8. Card details:** the bill shows with which card a guest has paid, without the number. [Spec](phase-8-card-details/requirements.md)
-- [ ] **9. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
+- [ ] **9. Kiosk login:** Opera 5.6 takes our payments only with the name of a kiosk, a user and a password. [Spec](phase-9-kiosk-login/requirements.md)
+- [ ] **10. Demo:** one command, a page to share, and a recorded video. [Notes](backlog/demo-video.md)
 
 ## Explained in the demo, not built
 

@@ -49,7 +49,7 @@ class PaymentApiTest extends IntegrationTest {
 
   @DynamicPropertySource
   static void useTheFake(DynamicPropertyRegistry settings) throws IOException {
-    opera = new FakeOperaPayments(0).start();
+    opera = new FakeOperaPayments(0, "test-kiosk", "test-user", "test-password").start();
     String address = "http://localhost:" + opera.port();
     settings.add("app.payments-out.cloud-url", () -> address);
     settings.add("app.payments-out.onprem-url", () -> address + "/ows");

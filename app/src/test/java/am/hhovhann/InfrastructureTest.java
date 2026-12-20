@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** The app and its Terraform are written apart. Would the app start on AWS? */
 class InfrastructureTest {
@@ -27,11 +29,13 @@ class InfrastructureTest {
     assertThat(terraform()).contains(needed);
   }
 
-  // The app has no default for these two either, and they come as one secret.
-  @Test
-  void theHotelsAndCallersComeFromTheSecretStore() throws IOException {
+  // The first one holds the hotels and the callers. The app has no default for them either.
+  @ParameterizedTest(name = "[{index}] {0}")
+  @ValueSource(strings = {"SPRING_APPLICATION_JSON", "DB_PASSWORD", "OWS_USER", "OWS_PASSWORD"})
+  void comesFromTheSecretStore(String setting) throws IOException {
     assertThat(terraform())
-        .contains("{ name = \"SPRING_APPLICATION_JSON\", valueFrom = local.settings_arn }");
+        .contains("{ name = \"" + setting + "\", valueFrom = ")
+        .doesNotContain("{ name = \"" + setting + "\", value = ");
   }
 
   @Test

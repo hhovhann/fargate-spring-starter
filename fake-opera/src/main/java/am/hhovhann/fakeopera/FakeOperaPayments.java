@@ -20,8 +20,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Takes payments like Opera Cloud (OHIP) and like Opera 5.6 (OWS). It follows the paths and field
- * names of Oracle's public documents, asks for no login, and refuses a reference it already has.
- * How a real Opera answers to such a reference is not documented: that part is our assumption.
+ * names of Oracle's public documents, and refuses a reference it already has. Opera 5.6 also
+ * refuses a kiosk it does not know. Only Opera Cloud asks for no login here. How a real Opera
+ * answers to a known reference or a wrong login is not documented: that part is our assumption.
  */
 public final class FakeOperaPayments {
 
@@ -32,6 +33,7 @@ public final class FakeOperaPayments {
   }
 
   private static final long SLOW_MS = 4000;
+  private static final String OWS_HEADER = "http://webservices.micros.com/og/4.3/Core/";
   private static final String OWS_ANSWER =
       """
       <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>\
@@ -41,14 +43,17 @@ public final class FakeOperaPayments {
 
   private final JsonMapper json = new JsonMapper();
   private final HttpServer server;
+  private final List<String> login;
   private final Set<String> references = ConcurrentHashMap.newKeySet();
   private final List<String> posted = new CopyOnWriteArrayList<>();
   private final List<String> attempts = new CopyOnWriteArrayList<>();
   private final AtomicReference<Mood> next = new AtomicReference<>();
   private volatile Mood mood = Mood.NORMAL;
 
-  /** Port 0 picks a free port. */
-  public FakeOperaPayments(int port) throws IOException {
+  /** Port 0 picks a free port. The other three are the only login that Opera 5.6 knows. */
+  public FakeOperaPayments(int port, String kiosk, String user, String password)
+      throws IOException {
+    login = List.of(kiosk, user, password);
     server = HttpServer.create(new InetSocketAddress(port), 0);
     server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
     server.createContext("/csh/v1/hotels/", exchange -> answer(exchange, this::ohip));
@@ -133,6 +138,11 @@ public final class FakeOperaPayments {
     }
     DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultNSInstance();
     Document message = factory.newDocumentBuilder().parse(new ByteArrayInputStream(body));
+    String reference = element(message, "Reference").getTextContent();
+    if (!isKnown(message)) {
+      attempts.add(reference);
+      return new Answer(200, OWS_ANSWER.formatted(failure("NOT_AUTHORIZED")));
+    }
     String payment =
         "OWS %s %s %s"
             .formatted(
@@ -142,10 +152,31 @@ public final class FakeOperaPayments {
     String info = element(message, "Posting").getAttribute("ShortInfo");
     payment += info.isEmpty() ? "" : " " + info;
     String result =
-        post(payment, element(message, "Reference").getTextContent())
+        post(payment, reference)
             ? "<Result resultStatusFlag=\"SUCCESS\"/>"
-            : "<Result resultStatusFlag=\"FAIL\"><Text>DUPLICATE_REFERENCE</Text></Result>";
+            : failure("DUPLICATE_REFERENCE");
     return new Answer(200, OWS_ANSWER.formatted(result));
+  }
+
+  private static String failure(String reason) {
+    return "<Result resultStatusFlag=\"FAIL\"><Text>" + reason + "</Text></Result>";
+  }
+
+  private boolean isKnown(Document message) {
+    Element sender = inHeader(message, "Origin");
+    Element user = inHeader(message, "UserName");
+    Element password = inHeader(message, "UserPassword");
+    return sender != null
+        && user != null
+        && password != null
+        && "KIOSK".equals(sender.getAttribute("systemType"))
+        && login.equals(
+            List.of(
+                sender.getAttribute("entityID"), user.getTextContent(), password.getTextContent()));
+  }
+
+  private static Element inHeader(Document message, String name) {
+    return (Element) message.getElementsByTagNameNS(OWS_HEADER, name).item(0);
   }
 
   private static Element element(Document message, String name) {

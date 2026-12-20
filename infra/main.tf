@@ -38,6 +38,7 @@ variable "opera" {
     ohip_chain        = string
     ohip_payments_url = string
     ows_payments_url  = string
+    ows_kiosk         = string
   })
 }
 
@@ -284,9 +285,13 @@ resource "aws_iam_role_policy_attachment" "execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# The hotels, and who may call with which key. A person writes it there once, so Terraform never sees it.
+# A person writes these there once, so Terraform never sees them: the hotels and who may call with which key,
+# and our login for Opera 5.6.
 locals {
-  settings_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.me.account_id}:parameter/${var.name}/settings"
+  parameters       = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.me.account_id}:parameter/${var.name}"
+  settings_arn     = "${local.parameters}/settings"
+  ows_user_arn     = "${local.parameters}/ows-user"
+  ows_password_arn = "${local.parameters}/ows-password"
 }
 
 resource "aws_iam_role_policy" "read_secrets" {
@@ -299,7 +304,11 @@ resource "aws_iam_role_policy" "read_secrets" {
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = [aws_db_instance.this.master_user_secret[0].secret_arn]
       },
-      { Effect = "Allow", Action = ["ssm:GetParameters"], Resource = [local.settings_arn] }
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:GetParameters"]
+        Resource = [local.settings_arn, local.ows_user_arn, local.ows_password_arn]
+      }
     ]
   })
 }
@@ -327,12 +336,15 @@ resource "aws_ecs_task_definition" "app" {
       { name = "OHIP_URL", value = var.opera.ohip_url },
       { name = "OHIP_CHAIN", value = var.opera.ohip_chain },
       { name = "OHIP_PAYMENTS_URL", value = var.opera.ohip_payments_url },
-      { name = "OWS_PAYMENTS_URL", value = var.opera.ows_payments_url }
+      { name = "OWS_PAYMENTS_URL", value = var.opera.ows_payments_url },
+      { name = "OWS_KIOSK", value = var.opera.ows_kiosk }
     ]
     secrets = [
       { name = "DB_USER", valueFrom = "${aws_db_instance.this.master_user_secret[0].secret_arn}:username::" },
       { name = "DB_PASSWORD", valueFrom = "${aws_db_instance.this.master_user_secret[0].secret_arn}:password::" },
-      { name = "SPRING_APPLICATION_JSON", valueFrom = local.settings_arn }
+      { name = "SPRING_APPLICATION_JSON", valueFrom = local.settings_arn },
+      { name = "OWS_USER", valueFrom = local.ows_user_arn },
+      { name = "OWS_PASSWORD", valueFrom = local.ows_password_arn }
     ]
     logConfiguration = {
       logDriver = "awslogs"

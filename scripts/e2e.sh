@@ -74,8 +74,9 @@ wait_until "and that is in the audit log" 5 printed \
 expect "the API page opens without a key" 200 -L "$APP/swagger-ui.html"
 
 echo "Private data"
-if [ "$(times 'Sample Guest')" = 0 ] && [ "$(times '4111111111111111')" = 0 ] && [ "$(times 'demo-key')" = 0 ]; then
-  ok "no guest name, card number or key on the console"
+if [ "$(times 'Sample Guest')" = 0 ] && [ "$(times '4111111111111111')" = 0 ] && [ "$(times 'demo-key')" = 0 ] &&
+  [ "$(times 'demo-ows-password')" = 0 ]; then
+  ok "no guest name, card number, key or password on the console"
 else
   bad "private data on the console"
 fi

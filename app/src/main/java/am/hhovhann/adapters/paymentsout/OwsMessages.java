@@ -4,7 +4,9 @@ import am.hhovhann.adapters.SafeXml;
 import am.hhovhann.core.Card;
 import am.hhovhann.core.Payment;
 import am.hhovhann.core.PostingResult;
-import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import org.springframework.web.util.HtmlUtils;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -18,7 +20,13 @@ final class OwsMessages {
 
   private static final String MAKE_PAYMENT =
       """
-      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>
+      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Header>
+      <OGHeader transactionID="%s" timeStamp="%s" xmlns="http://webservices.micros.com/og/4.3/Core/">
+        <Origin entityID="%s" systemType="KIOSK"/><Destination entityID="TI" systemType="PMS"/>
+        <Authentication><UserCredentials>
+          <UserName>%s</UserName><UserPassword>%s</UserPassword>
+        </UserCredentials></Authentication>
+      </OGHeader></soap:Header><soap:Body>
       <MakePaymentRequest xmlns="http://webservices.micros.com/og/4.3/ResvAdvanced/"
           xmlns:c="http://webservices.micros.com/og/4.3/Common/">
         <Posting PostDate="%s" ShortInfo="%s" Charge="%s"><ReservationRequestBase>
@@ -34,16 +42,28 @@ final class OwsMessages {
 
   private OwsMessages() {}
 
-  static String makePayment(Payment payment, LocalDate today) {
-    // The core allows no XML characters in these values. Escaped anyway, in case that changes.
+  /** As bytes, because Spring prints a text when its debug log is on, and this holds a password. */
+  static byte[] makePayment(Payment payment, OwsLogin login, OffsetDateTime now) {
     Card card = payment.card();
-    return MAKE_PAYMENT.formatted(
-        today,
-        card == null ? "" : card.type() + " " + card.approvalCode(),
-        payment.amount().value().toPlainString(),
-        HtmlUtils.htmlEscape(payment.hotel()),
-        HtmlUtils.htmlEscape(payment.reservation()),
-        HtmlUtils.htmlEscape(payment.transactionId()));
+    return MAKE_PAYMENT
+        .formatted(
+            xml(payment.transactionId()),
+            DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(now),
+            xml(login.kiosk()),
+            xml(login.user()),
+            xml(login.password()),
+            now.toLocalDate(),
+            card == null ? "" : card.type() + " " + card.approvalCode(),
+            payment.amount().value().toPlainString(),
+            xml(payment.hotel()),
+            xml(payment.reservation()),
+            xml(payment.transactionId()))
+        .getBytes(StandardCharsets.UTF_8);
+  }
+
+  // Without the name of the encoding, an "ä" becomes "&auml;", which XML does not know.
+  private static String xml(String value) {
+    return HtmlUtils.htmlEscape(value, StandardCharsets.UTF_8.name());
   }
 
   /** Anything but a clear answer counts as a failure, so the payment is sent again. */

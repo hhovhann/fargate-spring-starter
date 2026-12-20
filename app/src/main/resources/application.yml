@@ -47,6 +47,11 @@ app:
   payments-out:
     cloud-url: ${OHIP_PAYMENTS_URL}
     onprem-url: ${OWS_PAYMENTS_URL}
+    # No defaults: without a login Opera 5.6 would refuse every payment.
+    onprem-login:
+      kiosk: ${OWS_KIOSK}
+      user: ${OWS_USER}
+      password: ${OWS_PASSWORD}
     allow-unencrypted: ${OPERA_ALLOW_UNENCRYPTED:false}
     timeout: 5s
 
