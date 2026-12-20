@@ -10,6 +10,8 @@ specs, tests, security checks, a Docker image and infrastructure as code.
  payment system ----payment------+                 every step is printed on the console
 ```
 
+**Try it without installing anything:** [follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/) step by step.
+
 Opera is simulated, and nothing has to run in a cloud. What comes next is in
 [specs/roadmap.md](specs/roadmap.md).
 
@@ -140,7 +142,8 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 
 ## The video and the interactive page
 
-- `docs/demo/index.html` lets you follow a message step by step. It replays lines that the real app wrote.
+- **[Follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/)** step by step, in the browser. The page replays lines that the
+  real app wrote, and sends nothing anywhere. It is `docs/demo/index.html`.
 - `demo/make_video.py` records the video. The voice reads [the script](specs/phase-11-demo/script.md), and every sentence is
   compared with the screen. `demo/real.sh` makes the long runs before, and `demo/record_page.py` the lines of the page.
 
