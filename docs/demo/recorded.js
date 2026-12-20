@@ -1,6 +1,6 @@
 // Written by demo/record_page.py from the real app. Do not change it by hand.
 window.RECORDED = {
- "date": "20 December 2026",
+ "date": "21 December 2026",
  "booking": [
   "IN   OHIP  event=NEW_RESERVATION    hotel=DEMO1 reservation=R-1004"
  ],
@@ -38,10 +38,16 @@ window.RECORDED = {
  "back": [
   "OUT  OHIP  payment hotel=DEMO1 reservation=R-8003 amount=120.00 EUR card=VISA **** 1234 approval=A12345 result=POSTED attempt=3"
  ],
+ "circle": [
+  "IN   OHIP  event=NEW_RESERVATION    hotel=DEMO1 reservation=R-1001",
+  "OUT  PAY   booking event=NEW_RESERVATION    hotel=DEMO1 reservation=R-1001 result=SENT attempt=1",
+  "IN   PAY   payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **** 4242 approval=GR1001",
+  "OUT  OHIP  payment hotel=DEMO1 reservation=R-1001 amount=120.00 EUR card=VISA **** 4242 approval=GR1001 result=POSTED attempt=1"
+ ],
  "before": [
-  "Opera sent 12 bookings. Missing: 9. Doubled: 0."
+  "Opera sent 13 bookings. Missing: 8. Doubled: 0."
  ],
  "after": [
-  "Opera sent 13 bookings. Missing: 0. Doubled: 0."
+  "Opera sent 12 bookings. Missing: 0. Doubled: 0."
  ]
 };

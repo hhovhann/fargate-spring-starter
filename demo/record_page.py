@@ -64,7 +64,7 @@ def main():
         demo.wait_for(lambda: booked() is not None)
         reservation = booked()
         demo.wait_for(lambda: console.count("OUT  OHIP", f"reservation={reservation} ", "POSTED") == 1)
-        out["circle"] = [line for line in console.lines[since:] if f"reservation={reservation} " in line]
+        out["circle"] = [line for line in console.lines[since:] if re.search(rf"reservation={re.escape(reservation)}(\s|$)", line)]
         assert len(out["circle"]) == 4, out["circle"]
 
         for name in ("before", "after"):
