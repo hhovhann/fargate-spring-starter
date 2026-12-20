@@ -15,6 +15,11 @@ class ConfiguredHotels implements HotelDirectory {
   }
 
   @Override
+  public boolean knows(String hotel) {
+    return properties.hotels().containsKey(hotel);
+  }
+
+  @Override
   public OperaVersion operaOf(String hotel) {
     OperaVersion opera = properties.hotels().get(hotel);
     if (opera == null) {

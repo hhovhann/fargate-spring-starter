@@ -35,7 +35,8 @@ class PaymentWorker {
     }
   }
 
-  // A run of its own, on its own thread: a payment system that is down never holds up payments.
+  // A run of its own, on its own thread (see Scheduling): a payment system that is down never holds
+  // up the payments.
   @Scheduled(
       initialDelayString = "${app.payments.poll-pause}",
       fixedDelayString = "${app.payments.poll-pause}")

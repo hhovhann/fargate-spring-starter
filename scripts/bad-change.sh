@@ -116,7 +116,7 @@ change() {
       replace "$code/database/JdbcPaymentStore.java" ': payment.card().approvalCode())' ': "LOST")' ;;
     lost-order)
       what="lets a cancellation overtake its booking" check=tests proof=aCancellationWaitsForItsBooking
-      replace "$code/database/JdbcBookingStore.java" "e.state = 'PENDING')" "e.state = 'NEVER')" ;;
+      replace "$code/database/JdbcBookingStore.java" "e.state <> 'SENT')" "e.state = 'NEVER')" ;;
     lost-login)
       what="forgets the password for Opera 5.6" check=tests proof=operaTakesThePaymentOfAKioskItKnows
       replace "$code/paymentsout/OwsMessages.java" 'xml(login.password())' 'xml("")' ;;

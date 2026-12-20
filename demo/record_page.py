@@ -3,6 +3,7 @@
 Stop the demo first. The crash comes from demo/real/crash.txt, which demo/real.sh makes."""
 import datetime
 import json
+import os
 import re
 import time
 import urllib.request
@@ -21,6 +22,8 @@ def pay(number, reservation, times=1):
 
 
 def main():
+    # The page shows our own calls. A guest who pays meanwhile would mix their lines into them.
+    os.environ["GUEST_PAYS"] = "false"
     demo.start_app()
     try:
         demo.wait_for(lambda: demo.alive(demo.APP + "/actuator/health/readiness"))

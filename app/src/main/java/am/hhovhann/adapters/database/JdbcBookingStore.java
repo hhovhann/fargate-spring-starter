@@ -76,7 +76,7 @@ class JdbcBookingStore implements BookingStore {
                 """
                 select * from booking b where state = 'PENDING' and next_attempt_at <= now(6)
                 and not exists (select 1 from booking e where e.hotel = b.hotel
-                  and e.reservation = b.reservation and e.id < b.id and e.state = 'PENDING')
+                  and e.reservation = b.reservation and e.id < b.id and e.state <> 'SENT')
                 order by next_attempt_at, id limit 1 for update skip locked\
                 """)
             .query((row, n) -> new DueBooking(booking(row), row.getInt("attempts") + 1))
