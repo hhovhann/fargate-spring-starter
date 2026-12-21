@@ -14,8 +14,8 @@ One phase at a time, each on its own branch. Each one can be shown when it is do
 - [x] **9. Kiosk login:** Opera 5.6 takes our payments only with the name of a kiosk, a user and a password. [Spec](phase-9-kiosk-login/requirements.md)
 - [x] **10. The last four digits:** the hotel sees which card it was, as `**** 1234`. [Spec](phase-10-last-four-digits/requirements.md)
 - [x] **11. Demo:** one command, a page to share, and a recorded video. [Spec](phase-11-demo/requirements.md)
-- [ ] **12. The whole circle:** each booking goes on to the payment system, the guest pays, and the payment is on the bill. [Spec](phase-12-the-whole-circle/requirements.md)
-- [ ] **13. Demo of the whole circle:** the video and the page show the circle and the kiosk. [Spec](phase-13-demo/requirements.md)
+- [x] **12. The whole circle:** each booking goes on to the payment system, the guest pays, and the payment is on the bill. [Spec](phase-12-the-whole-circle/requirements.md)
+- [x] **13. Demo of the whole circle:** the video and the page show the circle and the kiosk. [Spec](phase-13-demo/requirements.md)
 
 ## Explained in the demo, not built
 
