@@ -1,0 +1,406 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:02.292
+This is a small pilot, built from zero.
+
+00:00:02.587 --> 00:00:05.883
+It sits between two hotel systems and a payment system.
+
+00:00:06.207 --> 00:00:08.566
+One thing first: I did not write the code.
+
+00:00:08.905 --> 00:00:10.619
+Claude, an AI assistant, did.
+
+00:00:10.970 --> 00:00:14.296
+I said what I want, made the decisions, and checked the results.
+
+00:00:15.342 --> 00:00:16.302
+This is our way.
+
+00:00:16.596 --> 00:00:17.789
+First, the problem.
+
+00:00:18.066 --> 00:00:19.288
+Second, the solution.
+
+00:00:19.621 --> 00:00:22.354
+Third, you see it run, also when things go wrong.
+
+00:00:22.633 --> 00:00:25.969
+Fourth, we follow one change from the idea to the release.
+
+00:00:26.263 --> 00:00:28.409
+Fifth, how it would run on AWS.
+
+00:00:28.750 --> 00:00:31.651
+And at the end: what is real, and what could come next.
+
+00:00:32.717 --> 00:00:34.091
+Part one: the problem.
+
+00:00:34.381 --> 00:00:36.719
+Imagine a hotel group that is moving.
+
+00:00:36.981 --> 00:00:40.621
+Some hotels already use the new hotel software in the cloud.
+
+00:00:40.935 --> 00:00:43.303
+Others still run the old one in their own building.
+
+00:00:43.643 --> 00:00:45.270
+Guests pay in a payment system.
+
+00:00:45.622 --> 00:00:48.153
+Each payment has to reach the right system,
+
+00:00:48.153 --> 00:00:50.566
+exactly once, even when something breaks.
+
+00:00:51.551 --> 00:00:52.901
+Bookings come in two ways.
+
+00:00:53.207 --> 00:00:56.908
+The new Opera keeps a line open, and sends each booking at once.
+
+00:00:57.259 --> 00:00:59.538
+The old Opera sends us a message for each
+
+00:00:59.538 --> 00:01:01.929
+booking, and sends it again after an error.
+
+00:01:02.244 --> 00:01:06.216
+We pass each booking on to the payment system, and it asks the guest to pay.
+
+00:01:06.516 --> 00:01:10.266
+And the payment system is a secure place: only it knows the card.
+
+00:01:10.581 --> 00:01:15.232
+It sends us two things: the payment, and a few details of the card transaction.
+
+00:01:15.569 --> 00:01:16.761
+Never the card number.
+
+00:01:17.757 --> 00:01:19.228
+Part two: the solution.
+
+00:01:19.531 --> 00:01:21.209
+One small app stands in the middle.
+
+00:01:21.514 --> 00:01:22.855
+What does it do with a payment?
+
+00:01:23.184 --> 00:01:25.558
+It checks it, and saves it before it says yes.
+
+00:01:25.901 --> 00:01:28.161
+It finds out which Opera the hotel uses.
+
+00:01:28.505 --> 00:01:31.516
+It puts the card details into the words of that Opera.
+
+00:01:31.836 --> 00:01:35.207
+And it sends the payment back to the hotel, onto the guest's bill.
+
+00:01:35.483 --> 00:01:38.380
+To the old Opera, the app signs in like a kiosk
+
+00:01:38.380 --> 00:01:40.907
+in the hotel, with a user and a password.
+
+00:01:41.931 --> 00:01:44.107
+It is made of well known, free tools.
+
+00:01:44.417 --> 00:01:47.965
+Java and Spring for the app, a MySQL database, Docker
+
+00:01:47.965 --> 00:01:51.646
+to start it anywhere, and GitHub to check every change.
+
+00:01:52.783 --> 00:01:54.250
+Part three: see it run.
+
+00:01:54.554 --> 00:01:57.218
+One command starts everything on a laptop:
+
+00:01:57.218 --> 00:02:00.073
+the app, the database, and a simulated Opera.
+
+00:02:00.373 --> 00:02:01.977
+And here are the first bookings.
+
+00:02:06.723 --> 00:02:08.495
+Now the whole circle, on its own.
+
+00:02:09.520 --> 00:02:11.304
+A new booking arrives from Opera.
+
+00:02:11.805 --> 00:02:15.495
+The app passes it on to the payment system, and the guest gets a link.
+
+00:02:15.956 --> 00:02:17.921
+A few seconds later, the guest pays.
+
+00:02:18.335 --> 00:02:20.728
+And the payment lands on the guest's bill in Opera.
+
+00:02:22.246 --> 00:02:23.892
+Now I am the payment system.
+
+00:02:26.697 --> 00:02:29.331
+I send a payment, with the type of the card, its
+
+00:02:29.331 --> 00:02:31.854
+last four digits and the approval of the bank.
+
+00:02:32.162 --> 00:02:32.937
+Accepted.
+
+00:02:33.212 --> 00:02:34.742
+And here it goes out to Opera.
+
+00:02:35.083 --> 00:02:37.626
+With the same key I try to read the messages.
+
+00:02:39.636 --> 00:02:41.997
+Refused: this key may only send payments.
+
+00:02:43.121 --> 00:02:45.867
+This payment is for a hotel with the old Opera.
+
+00:02:46.143 --> 00:02:48.916
+It goes out too, because Opera knows our kiosk.
+
+00:02:49.238 --> 00:02:51.681
+With a wrong password, Opera takes nothing.
+
+00:02:52.677 --> 00:02:53.682
+What can go wrong?
+
+00:02:54.032 --> 00:02:58.138
+An answer gets lost, so the payment system sends the same payment again.
+
+00:02:58.485 --> 00:03:00.176
+Nobody wants to pay twice.
+
+00:03:00.450 --> 00:03:05.010
+Every payment has its own number, and the database takes each number only once.
+
+00:03:05.330 --> 00:03:06.906
+I send this one six times.
+
+00:03:07.901 --> 00:03:09.146
+The bill has it once.
+
+00:03:10.203 --> 00:03:13.465
+Next problem: the app crashes while Opera keeps sending.
+
+00:03:13.733 --> 00:03:16.272
+The first version lost 8 of 13 bookings.
+
+00:03:16.571 --> 00:03:17.115
+Why?
+
+00:03:17.409 --> 00:03:19.952
+It kept its place in the stream only in memory.
+
+00:03:20.214 --> 00:03:24.224
+Good practice is to save the place together with the booking, in one step.
+
+00:03:24.562 --> 00:03:25.741
+Now it loses none.
+
+00:03:27.991 --> 00:03:29.257
+Now I stop Opera.
+
+00:03:30.297 --> 00:03:32.718
+The page turns red, and the alarms ring.
+
+00:03:33.830 --> 00:03:35.605
+A payment comes in, and waits.
+
+00:03:36.008 --> 00:03:37.224
+I start Opera again.
+
+00:03:38.286 --> 00:03:42.423
+The app connects by itself, the payment goes out, and the page is green.
+
+00:03:43.628 --> 00:03:45.792
+Part four: from an idea to a release.
+
+00:03:48.041 --> 00:03:51.750
+We take a real change: the hotel wants to see the card on the bill.
+
+00:03:52.091 --> 00:03:54.275
+Step one is a page in plain words.
+
+00:03:54.572 --> 00:03:57.917
+What do we want, what is forbidden, and how do we know that it works?
+
+00:04:00.272 --> 00:04:03.096
+Step two: Claude writes the code, and the tests with it.
+
+00:04:03.384 --> 00:04:05.129
+A test tries what has to work.
+
+00:04:05.423 --> 00:04:09.260
+And it tries what must never work, like a card number in the wrong place.
+
+00:04:09.573 --> 00:04:11.833
+Step three: we break the code on purpose,
+
+00:04:11.833 --> 00:04:13.983
+because a good test has to notice that.
+
+00:04:15.069 --> 00:04:18.643
+Step four: the change goes to GitHub, and the pipeline starts.
+
+00:04:18.897 --> 00:04:22.073
+One, build: is the code tidy, and does it fit together?
+
+00:04:22.409 --> 00:04:25.685
+Two, tests: more than two hundred, with a real database.
+
+00:04:25.938 --> 00:04:30.579
+Three, security: is there a known hole, a forgotten key, or an old library?
+
+00:04:30.930 --> 00:04:35.162
+Four, infrastructure: is the plan for AWS valid and safe?
+
+00:04:35.476 --> 00:04:39.000
+Five, the image: the app is packed, and the package is checked.
+
+00:04:39.302 --> 00:04:43.654
+Six, end to end: the finished package runs, and gets real messages.
+
+00:04:43.969 --> 00:04:44.779
+All green.
+
+00:04:50.527 --> 00:04:51.830
+And when a change is bad?
+
+00:04:52.185 --> 00:04:56.110
+This one mixes text from outside into a question to the database.
+
+00:04:56.375 --> 00:04:58.000
+That is an old trick of thieves.
+
+00:04:58.350 --> 00:04:59.499
+The tests are green.
+
+00:05:00.292 --> 00:05:03.725
+But the security check is red, and GitHub does not let it in.
+
+00:05:04.845 --> 00:05:05.999
+Who checks the checks?
+
+00:05:06.297 --> 00:05:08.718
+One scanner said: no problems found.
+
+00:05:09.014 --> 00:05:11.905
+The truth was that it had read none of our libraries.
+
+00:05:12.221 --> 00:05:16.615
+So we make twenty-two bad changes on purpose, and each one has to be stopped.
+
+00:05:19.863 --> 00:05:20.663
+All green?
+
+00:05:20.914 --> 00:05:23.098
+Then a person looks at it, and says yes.
+
+00:05:23.414 --> 00:05:26.920
+Only now it goes out: exactly the package that was tested.
+
+00:05:27.241 --> 00:05:29.353
+New copies start beside the old ones.
+
+00:05:29.639 --> 00:05:31.650
+If they are healthy, the old ones stop.
+
+00:05:31.917 --> 00:05:33.676
+If not, the old version stays.
+
+00:05:34.006 --> 00:05:38.145
+This last step is written, and switched off, because nothing runs in a cloud.
+
+00:05:39.216 --> 00:05:40.996
+Part five: on AWS.
+
+00:05:41.302 --> 00:05:43.449
+A load balancer is the only door.
+
+00:05:43.700 --> 00:05:47.834
+Behind it run two copies of the app, and up to six when there is more to do.
+
+00:05:48.164 --> 00:05:51.806
+All of them take payments, but only one listens to Opera Cloud.
+
+00:05:52.125 --> 00:05:54.179
+If it fails, another one takes over.
+
+00:05:54.526 --> 00:05:57.403
+The copies run on Fargate: we hand over our
+
+00:05:57.403 --> 00:06:00.613
+Docker image, and AWS takes care of the servers.
+
+00:06:00.876 --> 00:06:02.932
+The database is closed to the outside.
+
+00:06:03.263 --> 00:06:05.875
+Nothing here was created, and nothing was paid.
+
+00:06:06.180 --> 00:06:09.781
+But the plan is written as code, and it is checked on every change.
+
+00:06:10.049 --> 00:06:12.845
+For a month it would cost about seventy-two dollars.
+
+00:06:13.899 --> 00:06:15.999
+What if many guests pay at the same moment?
+
+00:06:16.289 --> 00:06:20.588
+Six copies of the app take two thousand payments, every fifth one twice.
+
+00:06:21.008 --> 00:06:23.049
+None is lost, and none is doubled.
+
+00:06:24.136 --> 00:06:26.835
+Part six: what is real, and what could come next.
+
+00:06:27.127 --> 00:06:28.720
+This Opera is simulated.
+
+00:06:28.988 --> 00:06:31.312
+It follows the public documentation of
+
+00:06:31.312 --> 00:06:34.002
+Oracle, but a few details are our own guess.
+
+00:06:34.262 --> 00:06:37.506
+A real system also needs a login to Opera Cloud,
+
+00:06:37.506 --> 00:06:40.276
+a private network, and a second database.
+
+00:06:41.332 --> 00:06:42.445
+What could come next?
+
+00:06:42.780 --> 00:06:45.347
+Bookings that arrive as files or by email.
+
+00:06:45.689 --> 00:06:49.156
+And a data hub, as one more door for bookings and payments.
+
+00:06:49.503 --> 00:06:51.268
+These are ideas, and not built.
+
+00:06:52.318 --> 00:06:56.505
+From an idea to a checked release, in small steps that anybody can read.
+
+00:06:56.764 --> 00:07:00.476
+The code, the specs, and an interactive version are on GitHub.
+
+00:07:00.793 --> 00:07:02.090
+Thank you for watching.

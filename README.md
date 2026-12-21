@@ -11,7 +11,8 @@ specs, tests, security checks, a Docker image and infrastructure as code.
  every step is printed on the console
 ```
 
-**Try it without installing anything:** [follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/) step by step.
+**Try it without installing anything:** [watch the video](https://hhovhann.github.io/fargate-spring-starter/video/) (7 minutes), or
+[follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/) step by step.
 
 Opera is simulated, and nothing has to run in a cloud. What comes next is in
 [specs/roadmap.md](specs/roadmap.md).
@@ -149,6 +150,8 @@ the code and an open endpoint, and shows which check stops each one. `scripts/ba
 
 - **[Follow a message](https://hhovhann.github.io/fargate-spring-starter/demo/)** step by step, in the browser. The page replays lines that the
   real app wrote, and sends nothing anywhere. It is `docs/demo/index.html`.
+- **[The video](https://hhovhann.github.io/fargate-spring-starter/video/)** with a clickable agenda is `docs/video/`. After a new recording,
+  copy `demo/out/watch.html` there as `index.html`, with the `.mp4` and the `.vtt` beside it.
 - `demo/make_video.py` records the video. The voice reads [the script](specs/phase-11-demo/script.md), and every sentence is
   compared with the screen. `demo/real.sh` makes the long runs before, and `demo/record_page.py` the lines of the page.
 

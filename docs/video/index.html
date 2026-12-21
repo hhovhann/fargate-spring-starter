@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hotel payments pilot: the video</title>
+<style>
+  body { margin:0; background:#0b1124; color:#e8ecf8; font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; max-width:1500px; margin:0 auto; padding:24px }
+  video { width:100%; border-radius:14px; background:#000; position:sticky; top:24px } h1 { font-size:26px; margin:0 0 14px } h2 { font-size:15px; margin:16px 0 6px; color:#fcd34d }
+  button { display:block; width:100%; text-align:left; margin:0 0 5px; padding:9px 12px; font:inherit; color:inherit; background:#131c3a; border:1px solid #33406b; border-radius:10px; cursor:pointer }
+  button:hover { border-color:#60a5fa } button.now { background:#1e3a8a; border-color:#60a5fa } button b { color:#b3bddb; font-weight:600; margin-right:8px } button:focus-visible { outline:3px solid #fcd34d }
+  @media (max-width:900px) { main { grid-template-columns:1fr } video { position:static } }
+</style></head>
+<body><main><div><h1>Hotel payments pilot</h1><video id="v" controls src="hotel-payments-demo.mp4"><track kind="captions" src="hotel-payments-demo.vtt" srclang="en" label="English"></video></div>
+<nav aria-label="Agenda"><h2>Hello</h2><button data-t="0.0"><b>0:00</b> Hello</button><button data-t="15.3"><b>0:15</b> Our way</button><h2>The problem</h2><button data-t="32.7"><b>0:32</b> Two kinds of hotels</button><button data-t="51.6"><b>0:51</b> Who sends what</button><h2>The solution</h2><button data-t="77.8"><b>1:17</b> One app in the middle</button><button data-t="101.9"><b>1:41</b> What it is made of</button><h2>See it run</h2><button data-t="112.8"><b>1:52</b> It starts</button><button data-t="126.7"><b>2:06</b> The whole circle</button><button data-t="142.2"><b>2:22</b> A payment</button><button data-t="163.1"><b>2:43</b> The old Opera</button><button data-t="172.7"><b>2:52</b> The same payment twice</button><button data-t="190.2"><b>3:10</b> The app crashes</button><button data-t="208.0"><b>3:28</b> Opera is away</button><h2>From an idea to a release</h2><button data-t="223.6"><b>3:43</b> Step 1: the idea</button><button data-t="240.3"><b>4:00</b> Steps 2 and 3: code and tests</button><button data-t="255.1"><b>4:15</b> Step 4: the pipeline</button><button data-t="290.5"><b>4:50</b> When a change is bad</button><button data-t="304.8"><b>5:04</b> Who checks the checks?</button><button data-t="319.9"><b>5:19</b> Step 5: the release</button><h2>On AWS</h2><button data-t="339.2"><b>5:39</b> The parts</button><button data-t="373.9"><b>6:13</b> Many at once</button><h2>What is real</h2><button data-t="384.1"><b>6:24</b> What is real</button><button data-t="401.3"><b>6:41</b> What could come next</button><button data-t="412.3"><b>6:52</b> Goodbye</button></nav></main>
+<script>
+  const v = document.getElementById('v'), all = [...document.querySelectorAll('button')];
+  all.forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t; v.play(); });
+  v.ontimeupdate = () => { const now = all.filter(b => +b.dataset.t <= v.currentTime + .2).pop(); all.forEach(b => b.classList.toggle('now', b === now)); };
+</script></body></html>
