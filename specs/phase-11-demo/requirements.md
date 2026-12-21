@@ -27,4 +27,4 @@
 
 ## Accepted for now
 
-- The video is not in the repository, because it is large. Whoever wants to see it gets it as one file.
+- The video is in `docs/video`, so that GitHub Pages can show it. Each new recording adds about 12 MB to the history.
